@@ -49,17 +49,30 @@ const child = cp.spawn(chrome, chromeArgs, { stdio: ['ignore', 'ignore', 'pipe']
 /* Chrome's own complaint is the only thing that says WHY it would not start;
    without it a failed launch reports only a timeout. */
 let chromeStderr = '';
+let chromeExit = null;
 child.stderr.on('data', buf => { chromeStderr += String(buf); });
-child.on('error', err => { chromeStderr += 'spawn failed: ' + err.message; });
+child.on('error', err => { chromeStderr += 'spawn failed: ' + err.message; chromeExit = chromeExit || 'spawn error'; });
+child.on('exit', (code, signal) => { chromeExit = signal ? 'signal ' + signal : 'code ' + code; });
+/* Called when a wait gives up, not when it starts: built any earlier, it
+   reports what Chrome had said before it had a chance to say anything. */
 const diagnostics = () => '\n  browser: ' + chrome + '\n  sandbox dropped for CI: ' + (ciBrowser ? 'yes' : 'no')
+  + '\n  chrome process: ' + (chromeExit ? 'exited, ' + chromeExit : 'still running')
   + (chromeStderr.trim() ? '\n  chrome said:\n    ' + chromeStderr.trim().split(/\r?\n/).slice(-12).join('\n    ') : '\n  chrome said nothing');
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
+/* label may be a function, so a failure message can describe the state at
+   the moment of failure. An error marked fatal ends the wait at once:
+   there is no point waiting out the clock for a browser that has exited. */
 async function waitFor(fn, ms, label) {
   const stop = Date.now() + ms; let last;
-  while (Date.now() < stop) { try { const v = await fn(); if (v) return v; } catch (e) { last = e; } await pause(100); }
-  throw new Error('timeout waiting for ' + label + (last ? ': ' + last.message : ''));
+  const name = () => (typeof label === 'function' ? label() : label);
+  while (Date.now() < stop) {
+    try { const v = await fn(); if (v) return v; } catch (e) { if (e && e.fatal) throw new Error(e.message + ' while waiting for ' + name()); last = e; }
+    await pause(100);
+  }
+  throw new Error('timeout after ' + (ms / 1000) + 's waiting for ' + name() + (last ? ': ' + last.message : ''));
 }
+const fatal = msg => Object.assign(new Error(msg), { fatal: true });
 
 class CDP {
   constructor(url) {
@@ -83,7 +96,14 @@ class CDP {
   let cdp;
   try {
     const portFile = path.join(profile, 'DevToolsActivePort');
-    const port = await waitFor(() => fs.existsSync(portFile) && Number(fs.readFileSync(portFile, 'utf8').split(/\r?\n/)[0]), 15000, 'Chrome DevTools port' + diagnostics());
+    /* A cold start on a shared CI runner can take well over 15 seconds
+       (one verify run timed out at 15 with Chrome still silent), so the
+       first wait is generous; an exit ends it at once. */
+    const port = await waitFor(() => {
+      if (fs.existsSync(portFile)) return Number(fs.readFileSync(portFile, 'utf8').split(/\r?\n/)[0]);
+      if (chromeExit) throw fatal('Chrome exited (' + chromeExit + ') before opening DevTools');
+      return 0;
+    }, 60000, () => 'Chrome DevTools port' + diagnostics());
     const target = await waitFor(async () => (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(x => x.type === 'page'), 15000, 'page target');
     cdp = new CDP(target.webSocketDebuggerUrl);
     await cdp.send('Runtime.enable');
