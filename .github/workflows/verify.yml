@@ -41,11 +41,12 @@ jobs:
       # shipped HTML needs no package installation. pypdf is pinned because
       # prepare_official_form.py refuses any other version, and because
       # pdf_content_regression.py is the second parser the exports are read
-      # with.
+      # with. DCSA encrypts the form with AES, and pypdf decrypts AES only
+      # through the cryptography package; without it both scripts stop.
       - name: Install test harness
         run: |
           npm ci --ignore-scripts
-          python3 -m pip install --quiet pypdf==6.0.0
+          python3 -m pip install --quiet pypdf==6.0.0 cryptography==50.0.0
 
       - name: Locate the build
         id: build

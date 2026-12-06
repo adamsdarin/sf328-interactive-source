@@ -29,7 +29,8 @@ second copy of those numbers.
 
 - Python 3.9 or later. `split.py`, `rebuild.py` and `verify_pdflib.py` use the
   standard library only.
-- `pypdf==6.0.0`, for step 5 only.
+- `pypdf==6.0.0` and `cryptography` (pypdf needs it to decrypt the form's
+  AES encryption), for step 5 only.
 - `npm`, for step 4 only (it fetches pdf-lib from the npm registry).
 - Optional: Node.js 24 and the repository's locked test dependencies, to run
   the test suite in step 8.
@@ -109,7 +110,7 @@ it, but a PDF library cannot write into it, so the tool embeds a decrypted
 copy. Make your own:
 
 ```
-python -m pip install pypdf==6.0.0
+python -m pip install pypdf==6.0.0 cryptography
 python ..\official_form\prepare_official_form.py "sf-328 (Aug 2026).pdf" my_base.pdf
 python -c "import base64;open('parts/02_sf328_xfa.b64','w').write(base64.b64encode(open('my_base.pdf','rb').read()).decode())"
 ```

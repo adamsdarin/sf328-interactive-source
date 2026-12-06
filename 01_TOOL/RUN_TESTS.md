@@ -16,8 +16,11 @@ Node 24 or later and Python 3.9 or later. From the repository root:
 
 ```
 npm ci --ignore-scripts
-python -m pip install pypdf==6.0.0
+python -m pip install pypdf==6.0.0 cryptography==50.0.0
 ```
+
+`cryptography` is how pypdf decrypts DCSA's AES-encrypted original, which
+`pdf_content_regression.py` compares the exports with.
 
 Then from `01_TOOL/`:
 

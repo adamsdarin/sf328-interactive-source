@@ -32,7 +32,8 @@ demo build as `index.html`.
    `check_documentation.py` checks the name, not the date.
 3. **Tools.** Node 24 and `npm ci --ignore-scripts` (jsdom and
    fake-indexeddb, for the tests only). Python 3.9 or later with
-   `pypdf==6.0.0`. The shipped file has no dependencies.
+   `pypdf==6.0.0` and `cryptography==50.0.0` (pypdf decrypts the form's AES
+   only through it). The shipped file has no dependencies.
 4. **Build.** From `01_TOOL/`, run `python build_release.py`. It writes
    `SF328_Interactive_v<RELEASE_VERSION>.HTM` and fails if pdf-lib or the form
    do not match the hashes pinned in it. Changing either is a reviewed edit to

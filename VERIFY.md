@@ -7,7 +7,7 @@ read first. None of it asks you to trust a number this repository publishes
 about itself.
 
 Commands are run from the repository root. Python 3.9 or later; `gh` for
-step 1; `npm` for step 4; `pypdf==6.0.0` for step 3.
+step 1; `npm` for step 4; `pypdf==6.0.0` and `cryptography` for step 3.
 
 ## 0. What you should end up believing
 
@@ -54,7 +54,7 @@ Download the form yourself from DCSA:
 ```bash
 sha256sum "sf-328 (Aug 2026).pdf"
 # 6ba83c447c0f926caa1eb9be09058f180f6adf27ed72f6f148d64908bb68a3ab  (57,143 bytes)
-python -m pip install pypdf==6.0.0
+python -m pip install pypdf==6.0.0 cryptography
 python 01_TOOL/official_form/prepare_official_form.py "sf-328 (Aug 2026).pdf" my_base.pdf
 python -c "import base64,hashlib;print(hashlib.sha256(base64.b64decode(open('parts/02_sf328_xfa.b64').read())).hexdigest())"
 sha256sum my_base.pdf
