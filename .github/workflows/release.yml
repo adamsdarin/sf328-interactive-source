@@ -1,0 +1,176 @@
+# Cut a release, attach signed provenance to what it ships, and deploy the
+# demonstration build to GitHub Pages.
+#
+# A SHA-256 the author publishes about the author's own file proves only that
+# it was not altered in transit. It cannot answer "who built this, and from
+# what source", the question a security reviewer actually has.
+#
+# attest-build-provenance answers it. GitHub's infrastructure signs a Sigstore
+# statement binding the file to this repository, this commit and this workflow
+# run. A reviewer verifies it with:
+#
+#     gh attestation verify SF328_Interactive_vX.Y.Z.HTM --repo OWNER/REPO
+#
+# The author cannot forge that link, which is why it is worth more than
+# anything written in a document.
+#
+# Trigger: git tag vX.Y.Z && git push origin vX.Y.Z
+# One-time setup (SETUP.md): Pages source "GitHub Actions", and a deployment
+# rule on the github-pages environment that allows tags matching v*.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write        # create the release
+      id-token: write        # sign the attestation
+      attestations: write    # record it
+    # The checks import rebuild_kit/split.py, and Python would leave a
+    # __pycache__ beside it that the kit tarball would then ship.
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      # The tag names a version; the build carries one. A release whose tag and
+      # file disagree would attach one version's documents to another's file,
+      # so it stops here.
+      - name: The tag matches the build
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          BUILD="$(python3 .github/scripts/newest_build.py)"
+          [ "$(basename "$BUILD")" = "SF328_Interactive_v${VERSION}.HTM" ] || {
+            echo "::error::tag $GITHUB_REF_NAME but the newest build is $(basename "$BUILD")"; exit 1; }
+          grep -q "const RELEASE_VERSION='${VERSION}';" 01_TOOL/src/sf328_app.html || {
+            echo "::error::RELEASE_VERSION in the source is not ${VERSION}"; exit 1; }
+
+      # A release must not ship something the verify workflow would reject.
+      # Re-run the checks here rather than trust that a green run exists
+      # somewhere in the history for some other commit.
+      - name: Install test harness
+        run: |
+          npm ci --ignore-scripts
+          python3 -m pip install --quiet pypdf==6.0.0
+
+      - name: Re-run every check
+        timeout-minutes: 20
+        # Same reason as verify.yml: a hosted runner cannot give Chrome a
+        # usable sandbox, and the smoke test is the one step that needs it.
+        env:
+          SF328_BROWSER_CI: '1'
+        run: |
+          BUILD="$(python3 .github/scripts/newest_build.py)"
+          DEMO="$(python3 .github/scripts/newest_build.py --demo)"
+          python3 .github/scripts/check_scripts.py
+          python3 01_TOOL/build_release.py --check
+          python3 01_TOOL/official_form/prepare_official_form.py \
+            "01_TOOL/official_form/sf-328 (Aug 2026).pdf" "$RUNNER_TEMP/base.pdf"
+          cmp "$RUNNER_TEMP/base.pdf" 01_TOOL/official_form/sf328_base_unlocked.pdf
+          python3 .github/scripts/check_release_tools.py
+          python3 .github/scripts/check_documentation.py
+          (cd 01_TOOL && node sf328_regression.js "$BUILD" && python3 pdf_content_regression.py)
+          node 01_TOOL/browser_smoke.js "$BUILD"
+          node 01_TOOL/browser_smoke.js "$DEMO"
+          python3 01_TOOL/rebuild_kit/verify_pdflib.py
+          python3 .github/scripts/check_manifest.py
+
+      - name: Stage assets
+        id: stage
+        run: |
+          mkdir -p dist
+          BUILD="$(python3 .github/scripts/newest_build.py)"
+          DEMO="$(python3 .github/scripts/newest_build.py --demo)"
+          cp "$BUILD" "$DEMO" dist/
+          # The per-release documents are named for the tag. A missing one fails
+          # the release instead of quietly attaching an older one.
+          VERSION="${GITHUB_REF_NAME#v}"
+          ASSESS="02_DOCS/RELEASE_ASSESSMENT_v${VERSION}.md"
+          IMPL="02_DOCS/product_planning/IMPLEMENTATION_v${VERSION}.md"
+          for f in "$ASSESS" "$IMPL"; do [ -f "$f" ] || { echo "::error::missing release document: $f"; exit 1; }; done
+          cp BUILD_FACTS.md VERIFY.md "$ASSESS" "$IMPL" dist/
+          cp 02_DOCS/SF328_Tool_Security_Fact_Sheet.md 02_DOCS/SF328_ISSM_Brief.md \
+             02_DOCS/SF328_User_Manual.md 02_DOCS/SF328_Rule_Catalog.md \
+             02_DOCS/SF328_Interactive_SBOM.cdx.json dist/
+          # The review kit, with the split parts already in it, so a reviewer
+          # can start reading without running anything.
+          (cd 01_TOOL/rebuild_kit && python3 split.py >/dev/null)
+          tar czf dist/rebuild_kit.tar.gz --exclude='__pycache__' -C 01_TOOL rebuild_kit
+          if tar tzf dist/rebuild_kit.tar.gz | grep -q '__pycache__\|\.pyc$'; then
+            echo "::error::bytecode in the rebuild kit"; exit 1; fi
+          (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          echo "build=$(basename "$BUILD")" >> "$GITHUB_OUTPUT"
+          echo "demo=$(basename "$DEMO")" >> "$GITHUB_OUTPUT"
+
+      # Only the two HTML files are attested: they are what people run.
+      # SHA256SUMS.txt is a convenience; the attestation is the claim that
+      # matters, and it must point at the files themselves.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: 'dist/SF328_Interactive_v*.HTM'
+
+      # gh is preinstalled on the runner. Using it rather than a third-party
+      # release action keeps the number of outside parties with write access
+      # to this repository at zero.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          PAGES="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          gh release create "$TAG" dist/* \
+            --title "$TAG" \
+            --notes "
+          **Download** \`${{ steps.stage.outputs.build }}\` below and open it in Chrome or Edge. It runs locally: no install, no account, no network.
+
+          Trying it out? The demonstration build, with fictitious data, runs in your browser: ${PAGES}
+
+          **Verify it before you rely on it**; see [VERIFY.md](https://github.com/${{ github.repository }}/blob/${TAG}/VERIFY.md):
+          \`\`\`
+          gh attestation verify ${{ steps.stage.outputs.build }} --repo ${{ github.repository }}
+          \`\`\`
+          Hashes are in \`SHA256SUMS.txt\`. What changed is in [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${TAG}/01_TOOL/CHANGELOG.md).
+
+          A drafting aid only. Not affiliated with, endorsed by or approved by DCSA or any U.S. Government agency.
+          "
+
+      - name: Stage the demo for Pages
+        run: |
+          mkdir -p site
+          cp "dist/${{ steps.stage.outputs.demo }}" site/index.html
+          cmp site/index.html "dist/${{ steps.stage.outputs.demo }}"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  # Deploys exactly the demo file this release attested, as index.html.
+  pages:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

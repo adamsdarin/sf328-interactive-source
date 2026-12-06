@@ -1,0 +1,23 @@
+{
+  "source": "SF328_Interactive_v1.0.0.HTM",
+  "sha256": "15e92f4f5f2cca9fe01524ed2fc93fcae7f3399086604b32afcd31ae82b2a389",
+  "parts": {
+    "01_pdflib.js": {
+      "chars": 525598,
+      "sha256": "1cd7d1f51f15de482b8e9cb7712539632a0ddefc289aa93fea9f2b145f78c9fb",
+      "note": "Third-party MIT library, pdf-lib 1.17.1. verify_pdflib.py compares it with the npm release."
+    },
+    "02_sf328_xfa.b64": {
+      "chars": 83656,
+      "sha256": "b7d16763b2b507b6a380f3102cb6a0999e0f424d8a1bde0066f028500a64847f",
+      "note": "SF 328 (Rev. 7/2026) from dcsa.mil, decrypted only (empty user password), base64. official_form/prepare_official_form.py reproduces it from your own download.",
+      "decoded_sha256": "6d32c58fdcaf0d9ae857a6621d84ec8a2aa107bc8a5ac1d82c1df385779b9c9e",
+      "decoded_bytes": 62741
+    },
+    "03_application.html": {
+      "chars": 156771,
+      "sha256": "eef68d6393e5ffd32d0bab049f34ddb1653426a90ea6a9254ba55c39c8908fa6",
+      "note": "Application code, markup and CSS. THIS is the part to review."
+    }
+  }
+}

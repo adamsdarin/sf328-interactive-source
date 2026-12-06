@@ -1,0 +1,121 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-06T00:00:00Z",
+    "component": {
+      "type": "application",
+      "bom-ref": "sf328-interactive",
+      "name": "SF328 Interactive",
+      "version": "1.0.0",
+      "description": "Single-file offline SF 328 preparation tool. No installer, no network access at run time, no server; data stays in the browser profile that opened the file.",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "15e92f4f5f2cca9fe01524ed2fc93fcae7f3399086604b32afcd31ae82b2a389"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/adamsdarin/sf328-interactive-source"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "sf328:buildFile",
+        "value": "SF328_Interactive_v1.0.0.HTM"
+      },
+      {
+        "name": "sf328:formEdition",
+        "value": "SF 328 (Rev. 7/2026)"
+      },
+      {
+        "name": "sf328:runtimeNetworkAccess",
+        "value": "none"
+      },
+      {
+        "name": "sf328:installer",
+        "value": "none"
+      },
+      {
+        "name": "sf328:dataLocation",
+        "value": "browser profile (IndexedDB; localStorage only if IndexedDB is unavailable)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/pdf-lib@1.17.1",
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "purl": "pkg:npm/pdf-lib@1.17.1",
+      "description": "PDF library, embedded in the single HTML file as dist/pdf-lib.min.js. Byte-identical to the npm release; verify_pdflib.py checks it on every build.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://www.npmjs.com/package/pdf-lib"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/Hopding/pdf-lib"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "sf328-xfa",
+      "name": "SF 328 (Rev. 7/2026) dynamic XFA form",
+      "version": "SF 328 (Rev. 7/2026)",
+      "description": "SF 328 (Rev. 7/2026) from dcsa.mil, decrypted only (empty user password), base64. official_form/prepare_official_form.py reproduces it from your own download.",
+      "licenses": [
+        {
+          "license": {
+            "name": "U.S. Government work, not subject to copyright"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6d32c58fdcaf0d9ae857a6621d84ec8a2aa107bc8a5ac1d82c1df385779b9c9e"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://www.dcsa.mil/Portals/128/Documents/CTP/FOCI/sf-328%20(Aug%202026).pdf"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "sf328-application",
+      "name": "SF328 Interactive application code",
+      "version": "1.0.0",
+      "description": "Application code, markup and CSS. THIS is the part to review.",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eef68d6393e5ffd32d0bab049f34ddb1653426a90ea6a9254ba55c39c8908fa6"
+        }
+      ]
+    }
+  ]
+}

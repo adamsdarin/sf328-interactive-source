@@ -1,0 +1,141 @@
+<script>
+/* ── DEMONSTRATION BUILD ─────────────────────────────────────────
+   Identical to the shipped tool except for this block, which make_demo.py
+   appends to it. An empty dashboard is seeded with four fictitious SF 328
+   records, so the workflow can be shown without anyone typing a company's
+   ownership first:
+
+     Halyard Optics LLC          draft, initial clearance, one open error
+                                 (a foreign owner with board rights and
+                                 Question 4 still answered No)
+     Calder Composites Corp.     signed, material change, no open errors,
+                                 a Statement of Full Disclosure for one person
+     Calder Composites Corp.     the earlier submission it replaces, superseded
+     Meridian Field Systems Inc. submitted eleven months ago, so the annual
+                                 certification reminder is showing
+
+   Every value here is invented. Companies, people, CAGE codes and addresses
+   are made up, and nothing refers to a real facility or person. This build
+   must not be used to prepare an actual SF 328.
+
+   Seeding happens only when the store is empty, so anything typed during a
+   demonstration survives a reload instead of being overwritten.
+
+   Dates are computed from today, not written in, so the draft's signing
+   date is never in the future and the annual reminder is always due. */
+(function(){
+  /* Page globals this block relies on, all from the application script:
+     storeAll, storePut, normalizeRecord, renderDashboard, todayIso, addDays,
+     CUR. */
+  function day(n){ return addDays(todayIso(),n); }
+  function years(){ return [{id:'demo-fy1',fy:'',assets:'',liabilities:''},{id:'demo-fy2',fy:'',assets:'',liabilities:''},{id:'demo-fy3',fy:'',assets:'',liabilities:''}]; }
+  function audit(action,detail,n){ return {ts:day(n)+'T15:00:00.000Z',action:action,detail:detail||''}; }
+
+  function halyard(){
+    return {id:'demo-halyard',status:'draft',created:day(-6)+'T14:00:00.000Z',updated:day(-1)+'T16:30:00.000Z',
+      org:{legalName:'Halyard Optics LLC',cage:'7HAL3',address:'1400 Kestrel Way, Building 3\nFairfax, VA 22030',orgType:'Limited liability company',publiclyTraded:'No',fyEnd:'31 December',natureOfBusiness:'Precision optical assemblies for test equipment',csa:'DCSA'},
+      submission:{reason:'initial',consolidated:false,covered:[],priorDate:'',changeExplanation:'',annualUnchanged:false},
+      /* Question 4 is left at No on purpose: the owner below has a board
+         seat, so the cross-check panel opens with an error to show. */
+      answers:{'1':'yes','2':'no','3':'no','4':'no','5':'yes','6':'no','7a':'no','7b':'no','8':'no','9':'no'},
+      explain:{'1':'Kestrel Beteiligungen GmbH holds a 15% membership interest acquired in 2025.'},addressed:{},
+      docs:[{id:'demo-doc-hal1',q:'1',title:'Membership ledger of Halyard Optics LLC',date:day(-40),covers:['1-a','1-d']},
+            {id:'demo-doc-hal2',q:'4',title:'Operating Agreement of Halyard Optics LLC, Articles 5–7',date:day(-400),covers:['4-a']}],
+      owners:[{id:'demo-own-hal1',name:'Kestrel Beteiligungen GmbH',kind:'Company',country:'Germany',pctEquity:'15',pctVoting:'15',indirect:false,rights:true}],
+      holdings:[],mgmtForeign:[],
+      controls:[],
+      arrangements:[{id:'demo-arr-hal1',party:'Kestrel Beteiligungen GmbH',country:'Germany',address:'12 Lindenallee, Bremen',nature:'Investor rights agreement, since 2025',pctIncome:'0',tech:'None'}],
+      debts:[],
+      financials:{years:years(),fewerYears:false,bankruptcy5y:''},
+      revenue:{fiscalYear:'FY2025',totalForeignPct:'0',sources:[]},
+      individuals:[],
+      remarks:{general:'Prepared for the initial facility clearance.',includeGenerated:true,includeTables:true},
+      cert:{repName:'Robin Vance',repTitle:'Managing Member',authority:true,address:'',dateCertified:'',witnessName:'',witnessDate:'',govRepName:''},
+      dismissed:{},audit:[audit('Created','Demonstration record',-6)]};
+  }
+
+  function calderPrior(){
+    return {id:'demo-calder-1',status:'superseded',submittedDate:day(-400),created:day(-420)+'T14:00:00.000Z',updated:day(-20)+'T09:00:00.000Z',
+      org:{legalName:'Calder Composites Corp.',cage:'9CAL2',address:'2201 Foundry Road, Suite 400\nWichita, KS 67209',orgType:'Corporation',publiclyTraded:'No',fyEnd:'30 June',natureOfBusiness:'Composite airframe parts',csa:'DCSA'},
+      submission:{reason:'annual',consolidated:false,covered:[],priorDate:day(-765),changeExplanation:'',annualUnchanged:true},
+      answers:{'1':'no','2':'no','3':'no','4':'no','5':'no','6':'no','7a':'no','7b':'no','8':'no','9':'no'},
+      explain:{},addressed:{},
+      docs:[{id:'demo-doc-cal1',q:'4',title:'Bylaws of Calder Composites Corp., Articles III–IV',date:day(-900),covers:['4-a']}],
+      owners:[],holdings:[],mgmtForeign:[],controls:[],arrangements:[],debts:[],
+      financials:{years:years(),fewerYears:false,bankruptcy5y:''},
+      revenue:{fiscalYear:'FY2024',totalForeignPct:'0',sources:[]},
+      individuals:[],
+      remarks:{general:'',includeGenerated:true,includeTables:true},
+      cert:{repName:'Tess Okafor',repTitle:'Chief Executive Officer',authority:true,address:'',dateCertified:day(-402),witnessName:'Jordan Serrano',witnessDate:day(-402),govRepName:''},
+      dismissed:{},audit:[audit('Created','Demonstration record',-420),audit('Marked signed','',-402),audit('Marked submitted',day(-400),-400),audit('Superseded','by demo-calder-2',-20)]};
+  }
+
+  function calder(){
+    return {id:'demo-calder-2',status:'signed',parentId:'demo-calder-1',created:day(-20)+'T09:00:00.000Z',updated:day(-2)+'T11:00:00.000Z',
+      org:{legalName:'Calder Composites Corp.',cage:'9CAL2',address:'2201 Foundry Road, Suite 400\nWichita, KS 67209',orgType:'Corporation',publiclyTraded:'No',fyEnd:'30 June',natureOfBusiness:'Composite airframe parts',csa:'DCSA'},
+      submission:{reason:'material',consolidated:false,covered:[],priorDate:day(-402),
+        changeExplanation:'Our director M. Lindqvist began a paid technical advisory role with Sorrel Precision KK, a foreign supplier, in this fiscal year. Ownership and control are unchanged.',annualUnchanged:false},
+      answers:{'1':'no','2':'no','3':'no','4':'no','5':'yes','6':'no','7a':'no','7b':'no','8':'yes','9':'no'},
+      explain:{'5':'One arrangement with a foreign supplier of plant equipment; under 1% of gross income. Sorrel Precision KK supplies nothing used on U.S. Government contracts.','8':'One director holds a position with a foreign supplier; see the Statement of Full Disclosure.'},
+      /* The explanation above answers both Question 5 items, so they are
+         marked addressed the way a filer would tick them. */
+      addressed:{'5-c':true,'5-d':true},
+      docs:[{id:'demo-doc-cal2',q:'4',title:'Bylaws of Calder Composites Corp., Articles III–IV',date:day(-900),covers:['4-a']}],
+      owners:[],holdings:[],mgmtForeign:[],controls:[],
+      arrangements:[{id:'demo-arr-cal1',party:'Sorrel Precision KK',country:'Japan',address:'4-2 Minato Mirai, Yokohama',nature:'Supplier of curing ovens, since 2022',pctIncome:'0.5',tech:'None'}],
+      debts:[],
+      financials:{years:years(),fewerYears:false,bankruptcy5y:''},
+      revenue:{fiscalYear:'FY2026',totalForeignPct:'0',sources:[]},
+      individuals:[{id:'demo-ind-cal1',name:'M. Lindqvist',title:'Director',citizenship:'United States',immigration:'',status:'Cleared (personnel security clearance)',
+        foreignInterest:'Sorrel Precision KK',foreignAddress:'4-2 Minato Mirai\nYokohama, Japan',business:'Industrial curing equipment',details:'Paid technical adviser since this fiscal year',
+        relationship:'Supplier of curing ovens',pctTime:'5',visits:'1',jobForeign:'Technical adviser on oven controls',dutiesUS:'Board director',natureUS:'',agent219:'No',agent219Detail:'',statementDate:day(-3)}],
+      remarks:{general:'Material change: a director’s new advisory role with a foreign supplier.',includeGenerated:true,includeTables:true},
+      cert:{repName:'Tess Okafor',repTitle:'Chief Executive Officer',authority:true,address:'',dateCertified:day(-3),witnessName:'Jordan Serrano',witnessDate:day(-3),govRepName:''},
+      dismissed:{},audit:[audit('Created','Next submission (Material change) from “Calder Composites Corp.” demo-calder-1',-20),audit('Marked signed','',-3)]};
+  }
+
+  function meridian(){
+    return {id:'demo-meridian',status:'submitted',submittedDate:day(-330),created:day(-345)+'T10:00:00.000Z',updated:day(-330)+'T10:00:00.000Z',
+      org:{legalName:'Meridian Field Systems Inc.',cage:'3MER5',address:'88 Halyard Drive\nHuntsville, AL 35801',orgType:'Corporation',publiclyTraded:'No',fyEnd:'30 September',natureOfBusiness:'Field-deployable sensor maintenance',csa:'DCSA'},
+      submission:{reason:'initial',consolidated:false,covered:[],priorDate:'',changeExplanation:'',annualUnchanged:false},
+      answers:{'1':'no','2':'no','3':'no','4':'no','5':'no','6':'no','7a':'no','7b':'no','8':'no','9':'no'},
+      explain:{},addressed:{},
+      docs:[{id:'demo-doc-mer1',q:'4',title:'Bylaws of Meridian Field Systems Inc., Article II',date:day(-700),covers:['4-a']}],
+      owners:[],holdings:[],mgmtForeign:[],controls:[],arrangements:[],debts:[],
+      financials:{years:years(),fewerYears:false,bankruptcy5y:''},
+      revenue:{fiscalYear:'FY2025',totalForeignPct:'0',sources:[]},
+      individuals:[],
+      remarks:{general:'',includeGenerated:true,includeTables:true},
+      cert:{repName:'Avery Quinn',repTitle:'President',authority:true,address:'',dateCertified:day(-332),witnessName:'Lee Morgan',witnessDate:day(-332),govRepName:''},
+      dismissed:{},audit:[audit('Created','Demonstration record',-345),audit('Marked signed','',-332),audit('Marked submitted',day(-330),-330)]};
+  }
+
+  async function seed(){
+    await window.SF328_READY;
+    const have=await storeAll();
+    /* Leave any existing data alone; a reload must not undo a demonstration. */
+    if(have.length){ window.SF328_DEMO_SEEDED=0; return 0; }
+    const recs=[calderPrior(),calder(),meridian(),halyard()];
+    for(const r of recs) await storePut(normalizeRecord(r));
+    window.SF328_DEMO_SEEDED=recs.length;
+    /* Redraw only if the dashboard is still showing; someone who has already
+       opened a record keeps it. */
+    if(!CUR) await renderDashboard();
+    return recs.length;
+  }
+
+  function banner(){
+    if(document.getElementById('demoBanner')) return;
+    const d=document.createElement('div');
+    d.id='demoBanner';
+    d.textContent='DEMONSTRATION BUILD — fictitious data only; keeps your changes in this browser until you clear its site data. Not for preparing an actual SF 328.';
+    d.style.cssText='position:sticky;top:0;z-index:9000;background:#7a4038;color:#fff;'
+      +'font-family:Arial,sans-serif;font-size:11.5px;font-weight:bold;letter-spacing:.4px;'
+      +'text-align:center;padding:5px 10px;';
+    if(document.body.firstChild) document.body.insertBefore(d,document.body.firstChild);
+    else document.body.appendChild(d);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',banner); else banner();
+  window.SF328_DEMO_DONE=seed();
+})();
+</script>

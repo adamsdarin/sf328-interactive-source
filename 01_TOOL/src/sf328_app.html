@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- ── CONTENT SECURITY POLICY ───────────────────────────────────────────────
+     "This file never talks to the network" should not have to be taken on
+     trust. connect-src 'none' makes the browser enforce it: fetch,
+     XMLHttpRequest, WebSocket and sendBeacon are blocked outright. form-action
+     'none' blocks posting anywhere; object-src and frame-src 'none' block
+     plugins and frames; base-uri 'none' stops a base tag redirecting links.
+
+     script-src and style-src allow 'unsafe-inline' because the whole
+     application is inline in this one file. There is no 'unsafe-eval': the
+     tool contains no eval() and no new Function().
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SF328 Interactive v1.0.0</title>
+<style>
+:root{--navy:#2b3440;--navy2:#3a4552;--steel:#4a5866;--accent:#5a6b7c;--line:#d5dbe1;--bg:#f3f5f7;--card:#fff;--ink:#1d232a;--muted:#5d6a77;
+  --err:#b03a2e;--err-bg:#fdf0ef;--warn:#99600a;--warn-bg:#fef6e7;--ok:#1e7d47;--ok-bg:#eaf7ef;--info:#2d5f8b;--info-bg:#edf3f9;--blue:#2f5d8a;--focus:#2f6fb0}
+[data-theme=dark]{--navy:#0f151b;--navy2:#26313c;--steel:#8fa1b3;--accent:#9fb0c2;--line:#34414d;--bg:#141a20;--card:#1c242d;--ink:#e3e8ed;--muted:#9aa7b4;
+  --err:#f08a7e;--err-bg:#3a2321;--warn:#f0b35a;--warn-bg:#382c1b;--ok:#73d39d;--ok-bg:#1b3226;--info:#8cc0ef;--info-bg:#1b2938;--blue:#4b82b8;--focus:#8cc0ef}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:0 0 8px;line-height:1.25}
+h2{font-size:17px} h3{font-size:15px}
+a{color:var(--blue)}
+.topbar{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 18px;position:sticky;top:0;z-index:30}
+.brand{font-weight:700;font-size:16px;letter-spacing:.2px}
+.brand small{font-weight:400;opacity:.78;margin-left:8px;font-size:12px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--err)}
+.btn.small{padding:3px 8px;font-size:12px}
+.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.notice{background:var(--info-bg);border-bottom:1px solid var(--line);padding:6px 18px;font-size:12px}
+main{padding:16px 18px 48px;max-width:1520px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.muted{color:var(--muted)} .small{font-size:12px}
+.hint{font-size:12px;color:var(--muted);margin:-1px 0 3px}
+.req{color:var(--err)}
+.chip{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.chip.err{color:var(--err);background:var(--err-bg);border-color:transparent}
+.chip.warn{color:var(--warn);background:var(--warn-bg);border-color:transparent}
+.chip.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}
+.chip.info{color:var(--info);background:var(--info-bg);border-color:transparent}
+.hidden{display:none !important}
+/* dashboard */
+.dashbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.dashbar input[type=search]{max-width:320px}
+#dashCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.dcard h3{font-size:15px;margin:0}
+.dcard .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);align-items:center}
+.dcard .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+/* form */
+.formbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.formbar h1{font-size:18px;margin:0 6px 0 0}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:1180px){.layout{grid-template-columns:1fr}.stepnav,.panel{position:static !important;max-height:none !important}}
+.stepnav{position:sticky;top:62px;display:flex;flex-direction:column;gap:4px}
+.stepnav button{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:7px 10px;font:inherit;font-size:13px;cursor:pointer}
+.stepnav button.active{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue);font-weight:600}
+.panel{position:sticky;top:62px;max-height:calc(100vh - 76px);overflow:auto}
+.step{display:none}
+.step.active{display:block}
+body.one-page .step{display:block}
+body.one-page .stepnav{display:none}
+body.one-page .layout{grid-template-columns:minmax(0,1fr) 340px}
+fieldset#stepsFs{border:0;margin:0;padding:0;min-width:0}
+.field{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.field>label,.flabel{font-size:12px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=date],input[type=search],select,textarea{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:62px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 14px}
+.cbf{display:flex;align-items:center;gap:7px;font-size:13px;margin:4px 0 10px}
+.qcard{border-left:4px solid var(--line)}
+.qcard.st-yes{border-left-color:var(--blue)} .qcard.st-no{border-left-color:var(--ok)} .qcard.st-unsure{border-left-color:var(--warn)}
+.qhead{display:flex;gap:10px;align-items:flex-start}
+.qnum{flex:none;min-width:30px;height:30px;border-radius:15px;background:var(--navy2);color:#fff;display:grid;place-items:center;font-weight:700;padding:0 6px}
+.qtext{font-weight:600}
+.qsub{margin:10px 0 0 40px}
+.ans{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px 40px}
+.ans label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer;user-select:none;background:var(--card)}
+.ans label:has(input:checked){border-color:var(--blue);background:var(--info-bg);font-weight:600}
+.qhelp{margin:4px 0 8px 40px;font-size:12.5px;color:var(--muted)}
+.qbody{margin-left:40px}
+.badge-any{display:inline-block;font-size:11px;font-weight:700;color:var(--info);background:var(--info-bg);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.sect{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.sect>.flabel{display:block;margin-bottom:6px}
+.list .row{border:1px solid var(--line);border-radius:6px;padding:8px 34px 2px 10px;margin-bottom:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 10px;position:relative;background:var(--bg)}
+.list .row .field{margin-bottom:6px}
+.list .row .cbf{margin:18px 0 6px;font-size:12.5px}
+.list .row .rm{position:absolute;top:6px;right:6px}
+.list .row.wide{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rowhead{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:6px}
+.items{display:flex;flex-direction:column;gap:4px}
+.item{display:flex;gap:8px;font-size:12.5px;padding:5px 7px;border-radius:5px}
+.item .mk{flex:none;width:16px;font-weight:700}
+.item.ok{background:var(--ok-bg)} .item.ok .mk{color:var(--ok)}
+.item.todo{background:var(--warn-bg)} .item.todo .mk{color:var(--warn)}
+.item.na{opacity:.55}
+.item .isub{font-size:12px;color:var(--muted)}
+.item label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.doccov{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-bottom:6px}
+.doccov label{display:inline-flex;gap:4px;align-items:center}
+pre.remarks{white-space:pre-wrap;font:12.5px/1.45 Consolas,"Courier New",monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;max-height:460px;overflow:auto}
+/* findings */
+.panel h2{display:flex;justify-content:space-between;align-items:center}
+.counts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.filters{display:flex;gap:4px;margin-bottom:6px}
+.filters button{font-size:11.5px;padding:2px 8px}
+.filters button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.find{border-left:3px solid var(--line);padding:6px 8px;margin:6px 0;border-radius:0 5px 5px 0;font-size:12.5px;background:var(--bg)}
+.find.error{border-color:var(--err);background:var(--err-bg)}
+.find.warn{border-color:var(--warn);background:var(--warn-bg)}
+.find.info{border-color:var(--info);background:var(--info-bg)}
+.find .fh{font-weight:600}
+.find .fr{font-size:11.5px;color:var(--muted);margin-top:2px}
+.find .fa{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.allclear{color:var(--ok);font-weight:600}
+table.sum{border-collapse:collapse;width:100%;font-size:13px}
+table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--focus)}100%{box-shadow:0 0 0 0 transparent}}
+.readonly-note{background:var(--warn-bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:13px}
+/* modal + toast */
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--card);color:var(--ink);border-radius:8px;max-width:580px;width:calc(100% - 32px);padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.modal-body{white-space:pre-wrap;margin-bottom:12px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;z-index:120;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+.demo-banner{background:#7a3e00;color:#fff;text-align:center;font-weight:700;padding:4px;font-size:12.5px}
+/* print worksheet */
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none !important}
+  #printArea{display:block;color:#000;font:11pt/1.35 "Times New Roman",serif}
+  #printArea h1{font-size:15pt} #printArea h2{font-size:12.5pt;margin-top:14px}
+  #printArea table{border-collapse:collapse;width:100%}
+  #printArea th,#printArea td{border:1px solid #888;padding:3px 5px;text-align:left;vertical-align:top;font-size:10pt}
+  #printArea .cui{text-align:center;font-weight:700;font-size:10pt}
+  #printArea pre{white-space:pre-wrap;font:9.5pt/1.35 "Courier New",monospace}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">SF328 Interactive <small id="relLabel">v1.0.0</small></div>
+  <div class="small" style="opacity:.8">Certificate Pertaining to Foreign Interests · <span id="formEdLabel"></span></div>
+  <div class="sp"></div>
+  <button class="btn ghost" id="navDash" type="button">Dashboard</button>
+  <button class="btn ghost" id="navSettings" type="button">Settings</button>
+</header>
+<div class="notice"><b>Drafting aid only.</b> Not affiliated with, endorsed by, or approved by DCSA or any U.S. Government agency. The SF 328 and its instructions control, and DCSA decides whether an organization is under FOCI. Everything stays in this browser on this computer; nothing is sent anywhere. Not accredited for classified processing.</div>
+<main>
+  <section id="dashView">
+    <div class="dashbar">
+      <button class="btn primary" type="button" id="btnNew">+ New SF 328</button>
+      <input type="search" id="dashSearch" placeholder="Search name, CAGE or status" aria-label="Search records">
+      <div class="sp"></div>
+      <button class="btn" type="button" id="btnBackupAll">Full backup</button>
+      <button class="btn" type="button" id="btnImport">Import backup…</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
+    <div id="dashCards"></div>
+  </section>
+
+  <section id="formView" class="hidden">
+    <div class="formbar">
+      <h1 id="recTitle">SF 328</h1>
+      <span id="recStatus" class="chip"></span>
+      <span id="recCounts"></span>
+      <div class="sp"></div>
+      <button class="btn" type="button" id="btnPrevStep">◀ Back</button>
+      <button class="btn" type="button" id="btnNextStep">Next ▶</button>
+      <button class="btn primary" type="button" id="btnExportTop">Export official SF 328</button>
+    </div>
+    <div class="layout">
+      <nav class="stepnav" id="stepNav" aria-label="Form sections"></nav>
+      <div id="stepsWrap">
+        <div id="roNote" class="readonly-note hidden"></div>
+        <fieldset id="stepsFs"><div id="steps"></div></fieldset>
+        <div id="reviewStep" class="step" data-step="review"></div>
+      </div>
+      <aside class="panel card" id="checkPanel" aria-label="Cross-checks"></aside>
+    </div>
+  </section>
+
+  <section id="settingsView" class="hidden"></section>
+</main>
+<div id="printArea"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>@@PDFLIB@@</script>
+<script>
+/* ============================================================
+   SF 328 XFA EXPORT CORE
+   Builds the XFA 'datasets' packet for the official dynamic SF 328
+   (Rev. 7/2026) and writes it into the embedded form with pdf-lib.
+   The element names and nesting are the form's own, read from the
+   blank form's datasets packet; none of them are ours to rename.
+   Shared by the browser and the Node regression suite.
+   ============================================================ */
+(function(root){
+'use strict';
+/* Question checkboxes in the order the form lays them out. Question 1's
+   pair is named yes1a/no1a on the form even though there is no 1b. */
+const YN=['1a','2','3','4','5','6','7a','7b','8','9'];
+const P7=['name','foreign','addressfor','business','details','relationship','percentage','average','job','summary'];
+const P8=['nature','registered','signed','legal','cage'];
+/* XML 1.0 cannot carry most C0 control characters at all, and an XFA
+   processor that meets one rejects the whole packet, so they are dropped
+   rather than escaped. Line breaks are normalised to \n, which multi-line
+   XFA text fields render as line breaks. */
+function clean(v){ return String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,''); }
+/* Element text, not attribute text: quotes are data here; ampersand and
+   angle brackets are the characters that can end or open markup. */
+function escXml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function el(name,value){ const v=clean(value); return v===''?'<'+name+'/>':'<'+name+'>'+escXml(v)+'</'+name+'>'; }
+
+function buildXfaDatasets(m){
+  m=m||{}; const a=m.answers||{}, c=m.cert||{}, s=m.statement||{};
+  let p1='<titles xfa:dataNode="dataGroup"/>';
+  YN.forEach(function(k){ p1+=el('yes'+k,a[k]==='yes'?'1':'0')+el('no'+k,a[k]==='no'?'1':'0'); });
+  return '<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/"><xfa:data><form1>'
+    +'<Page1>'+p1+'</Page1>'
+    +'<Page2>'+el('SECTION23',m.remarks)
+      +'<cert><witness>'+el('signedDate',c.witnessDate)+'</witness>'
+      +el('DateCertified',c.dateCertified)+el('ContractorName',c.contractorName)
+      +el('NameTitleAuthContRep',c.nameTitle)+el('Address',c.address)+'</cert></Page2>'
+    +'<p3 xfa:dataNode="dataGroup"/><p4 xfa:dataNode="dataGroup"/><p5 xfa:dataNode="dataGroup"/><p6 xfa:dataNode="dataGroup"/>'
+    +'<Page7>'+P7.map(function(k){return el(k,s[k]);}).join('')+'</Page7>'
+    +'<Page8>'+P8.map(function(k){return el(k,s[k]);}).join('')+'</Page8>'
+    +'</form1></xfa:data></xfa:datasets>';
+}
+
+function datasetsRef(PDFLib,doc){
+  const PDFName=PDFLib.PDFName, PDFArray=PDFLib.PDFArray, PDFDict=PDFLib.PDFDict;
+  const acro=doc.catalog.lookup(PDFName.of('AcroForm'),PDFDict);
+  const xfa=acro.lookup(PDFName.of('XFA'),PDFArray);
+  for(let i=0;i<xfa.size()-1;i++){
+    const s=String(xfa.get(i));
+    if(s==='(datasets)'||s==='datasets') return {acro:acro,ref:xfa.get(i+1)};
+  }
+  throw new Error('XFA datasets packet not found in the base form');
+}
+
+async function injectXfaDatasets(PDFLib, basePdfBytes, xml){
+  const doc=await PDFLib.PDFDocument.load(basePdfBytes,{updateMetadata:false});
+  const found=datasetsRef(PDFLib,doc);
+  const bytes=(typeof TextEncoder!=='undefined')?new TextEncoder().encode(xml):Buffer.from(xml,'utf8');
+  doc.context.assign(found.ref,PDFLib.PDFRawStream.of(doc.context.obj({Length:bytes.length}),bytes));
+  /* NeedsRendering tells Acrobat to lay the dynamic form out from the data
+     instead of trusting any cached appearance. */
+  found.acro.set(PDFLib.PDFName.of('NeedsRendering'),PDFLib.PDFBool.True);
+  /* The Government's usage-rights seal (/Perms UR3) signs the bytes as
+     shipped. A filled copy no longer matches it, and Adobe answers a
+     broken seal by disabling extended features, signing included. */
+  try{ doc.catalog.delete(PDFLib.PDFName.of('Perms')); }catch(e){}
+  return await doc.save({useObjectStreams:false});
+}
+
+/* Reads the packet back out of a finished PDF. The tool writes it
+   uncompressed, so no inflate is needed; a form that arrives compressed
+   from elsewhere is reported rather than guessed at. */
+async function readXfaDatasets(PDFLib, pdfBytes){
+  const doc=await PDFLib.PDFDocument.load(pdfBytes,{updateMetadata:false});
+  const found=datasetsRef(PDFLib,doc);
+  const obj=doc.context.lookup(found.ref);
+  if(!obj||!obj.dict) throw new Error('datasets packet is not a stream');
+  if(obj.dict.get(PDFLib.PDFName.of('Filter'))) throw new Error('datasets packet is compressed');
+  const raw=obj.getContents?obj.getContents():obj.contents;
+  return (typeof TextDecoder!=='undefined')?new TextDecoder().decode(raw):Buffer.from(raw).toString('utf8');
+}
+
+const api={buildXfaDatasets:buildXfaDatasets, injectXfaDatasets:injectXfaDatasets, readXfaDatasets:readXfaDatasets, YN:YN, P7:P7, P8:P8};
+if(typeof module!=='undefined'&&module.exports) module.exports=api;
+else root.SF328XFA=api;
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script>
+'use strict';
+/* ============================================================
+   SF328 Interactive — application
+   Comments say why, not what: this file is read by security
+   reviewers, and the reasons are what they cannot recover.
+   ============================================================ */
+const RELEASE_VERSION='1.0.0';
+const PRODUCT='SF328 Interactive';
+const FORM_EDITION='SF 328 (Rev. 7/2026)';
+const FORM_UPDATED='20260708';
+const SCHEMA_VERSION=1;
+const DB_NAME='sf328_interactive', DB_STORE='records', LS_RECORDS='sf328_records_fallback', LS_SETTINGS='sf328_settings';
+const SF328_XFA_B64="@@SF328_XFA_B64@@";
+
+/* ── small helpers ───────────────────────────────────────────── */
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function txt(s){return String(s==null?'':s).trim();}
+function num(s){ const t=txt(s).replace(/[,%$\s]/g,'').replace(/^usd/i,''); if(t==='') return NaN; const n=Number(t); return isFinite(n)?n:NaN; }
+function filled(v){ return typeof v==='boolean'?v:txt(v)!==''; }
+function pad(n){return (n<10?'0':'')+n;}
+function uid(p){return (p||'r')+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function nowIso(){return new Date().toISOString();}
+function todayIso(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function validIso(s){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))) return false; const d=new Date(s+'T00:00:00Z'); return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===s; }
+/* The form's date fields bind with the picture date{YYYYMMDD}, so that is
+   the shape the data has to arrive in. */
+function ymd(s){ return validIso(s)?String(s).replace(/-/g,''):''; }
+function addDays(iso,n){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function addYears(iso,n){ const d=new Date(iso+'T00:00:00Z'); d.setUTCFullYear(d.getUTCFullYear()+n); return d.toISOString().slice(0,10); }
+function round2(n){ return Math.round(n*100)/100; }
+function fmtNum(n){ return isNaN(n)?'':round2(n).toLocaleString('en-US'); }
+function pctTxt(v){ const n=num(v); return isNaN(n)?txt(v):round2(n)+'%'; }
+function normName(s){ return txt(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+function normCountry(s){ return txt(s).toLowerCase().replace(/[^a-z0-9]+/g,''); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+/* A dual national who holds U.S. citizenship is a U.S. person, so any U.S.
+   token in a citizenship like "US/UK" counts as U.S. A blank is unknown and
+   is never treated as U.S. */
+const US_TOKENS=['us','usa','unitedstates','unitedstatesofamerica','american','uscitizen','unitedstatescitizen','usperson'];
+function isUS(c){ const s=txt(c); if(!s) return false; return s.split(/[\/,;&+]|\band\b/i).some(function(p){ return US_TOKENS.indexOf(p.toLowerCase().replace(/[^a-z]/g,''))>=0; }); }
+function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
+
+/* ── the questions, from the face of the form ────────────────────
+   Question text is the form's own. The supporting items paraphrase
+   the form's instructions closely enough to be checked against them;
+   they are what an incomplete SF 328 is most often missing. */
+const QUESTIONS=[
+ {n:'1',keys:['1'],title:'Foreign ownership of 5% or more',
+  text:'Does any foreign person(s), directly or indirectly, own, beneficially own, or subscribe to 5 percent or more of the outstanding shares of any class of stock, participation interest, units, or total capital commitment for your organization?',
+  help:'Count direct and indirect ownership, beneficial ownership, and capital subscribed but not yet paid in. Any class counts, voting or not. Holdings of foreign persons from the same country, or of affiliated entities, are added together. An entity a foreign person controls is itself a foreign person.',
+  lists:['owners'],
+  items:[
+   {id:'1-a',short:'Agreements',text:'Every shareholder, member, partner, investor or subscription agreement (or a statement that there are none)'},
+   {id:'1-b',short:'Governance documents',text:'Governance documents describing each membership, stock or capital commitment, issued and unissued, with voting and any special convertible rights, cited by page, section or paragraph'},
+   {id:'1-c',short:'Structure chart',text:'An illustration of the complete organizational structure, with ownership and control of every entity above the organization and each foreign interest of 5% or more (both structures where ownership and control are separated)'},
+   {id:'1-d',short:'Cap table or ledger',text:'A stock, membership or capitalization table, participation or unit ledger: legal name, citizenship, address, country of registration, percentage of interest, and voting versus equity percentage'},
+   {id:'1-e',short:'Aggregated holdings',text:'Where foreign persons from the same country or affiliated entities hold 5% or more in aggregate: each one, and the overall percentage, with voting versus equity',cond:'aggregate'},
+   {id:'1-f',short:'Trust parties',text:'Name and citizenship of the trust beneficiaries, trustees, and whoever created the trust or placed assets in it',cond:'trust'}],
+  note:'A private fund that will not disclose this to you can send it directly to your Cognizant Security Agency or Office point of contact.'},
+ {n:'2',keys:['2'],title:'Foreign interests you own',
+  text:'Does your organization directly or indirectly through your subsidiaries and/or affiliates, own 10 percent or more of any foreign interest(s)?',
+  help:'Ownership running the other way: the organization’s own stakes of 10% or more in foreign interests, including through subsidiaries, affiliates and foreign joint ventures.',
+  lists:['holdings'],
+  items:[
+   {id:'2-a',short:'Foreign interests',text:'Each foreign interest: name, citizenship, address, country of registration, owner and percentage owned; if your management owns it, their name, citizenship and title with you and at the foreign interest',auto:{list:'holdings',need:['name','country','address','pct','owner'],needIf:{mgmtOwned:['mgmtDetail']}}},
+   {id:'2-b',short:'Joint venture partners',text:'For each foreign joint venture: every partner’s name, citizenship, address, country of registration and percentage owned, the purpose of the venture, and the controlling partner',cond:'jv',auto:{list:'holdings',filter:'jv',need:['purpose','controlling']}}],
+  note:'A technology or intellectual property sharing agreement with a foreign joint venture partner, formal or not, also requires Question 5 to be Yes.'},
+ {n:'3',keys:['3'],title:'Foreign persons in management',
+  text:'Do any foreign persons serve as a member of your organization\'s governing body, or hold a management position?',
+  help:'Management positions are defined broadly: officers, directors, partners, regents, trustees, senior management officials, managers, governing board and committee members, other executives, the FSO and the insider threat program senior official.',
+  lists:['mgmtForeign'],
+  items:[
+   {id:'3-a',short:'Charter and governance documents',text:'Charter and governance documents (by-laws, operating or partnership agreement, articles of incorporation) describing each affected position, or equivalent detail where they do not'},
+   {id:'3-b',short:'Person details',text:'Each foreign person: name, title or position, roles and responsibilities, citizenship, immigration status, and personnel security clearance or exclusion status',auto:{list:'mgmtForeign',need:['name','title','roles','citizenship','immigration','status']}},
+   {id:'3-c',short:'Ties',text:'Previous professional, academic or familial ties between the foreign person and your managers or owners',auto:{list:'mgmtForeign',need:['ties']}}]},
+ {n:'4',keys:['4'],any:true,title:'Foreign control or influence',
+  text:'Does any foreign person(s) have binding authority or the power, direct or indirect, whether or not exercised, to control the election, appointment, or tenure of members of your organization\'s governing body or other management positions of your organization, or have the power to control or direct any decisions or activities of your organization?',
+  help:'Yes if the power exists, whether or not it has been used, and whether it comes from owning shares or capital, from a contract, or by other means: an investor’s right to appoint a director, veto or consent rights, or authority to act for the organization. “Any response”: attach the governance excerpts whichever way you answer.',
+  lists:['controls'],
+  items:[
+   {id:'4-a',short:'Governance excerpts',when:'any',strict:true,text:'Copies or excerpts of governance documents describing each position and the authorities it holds (required whatever the answer)'},
+   {id:'4-b',short:'Person and authorities',text:'Each foreign person: name, title or position, citizenship, binding or decision-making authorities, and all details of their control or influence',auto:{list:'controls',need:['person','title','citizenship','authority']}},
+   {id:'4-c',short:'Decisions and consent',text:'The decisions each can make, and whether alone or only with others’ consent, including whether those others are foreign persons',auto:{list:'controls',need:['authority','consent']}}]},
+ {n:'5',keys:['5'],title:'Foreign contracts and arrangements',
+  text:'Does your organization have any contracts, agreements, understandings, grants, side letters, or arrangements with a foreign person(s)?',
+  help:'Includes financial institutions, subsidiaries and interests you own 10% or more of, joint ventures and other business or academic partnerships, suppliers, service providers, resellers, visa sponsorships, technology or intellectual property sharing, and talent, expertise or cultural exchanges. You need not ask every customer or vendor, but you are expected to use reasonable due diligence and to train the people who negotiate these relationships to report them.',
+  lists:['arrangements'],
+  items:[
+   {id:'5-a',short:'Each arrangement',text:'Each foreign person: name, citizenship, address, country of registration, percentage of gross income or compensation, nature of involvement and length of involvement',auto:{list:'arrangements',need:['party','country','address','nature','pctIncome']}},
+   {id:'5-b',short:'Technology and sensitivity',text:'The technology, services or obligations involved, and whether they relate to defense, nuclear, controlled unclassified or classified items or information, or to export-controlled technology or information',auto:{list:'arrangements',need:['tech']}},
+   {id:'5-c',short:'U.S. Government supply',text:'Whether the foreign person supplies software, code, parts, services or components used on U.S. Government contracts; if so the product or service, the offerings affected, whether U.S. Government customers use them, and who those customers are',auto:{list:'arrangements',filter:'usgSupplier',need:['usgDetail']}},
+   {id:'5-d',short:'Full identification',text:'Even where many small, non-defense involvements (under 5% of gross income) are summarized by country: full identification of every foreign supplier used on U.S. Government contracts, and of every foreign provider of a service that substantially aids operations'},
+   {id:'5-e',short:'Academic populations',text:'Academic institutions: foreign graduate and research student and faculty populations by country and percentage, research agreements with foreign persons, and exchange programs',cond:'academic'},
+   {id:'5-f',short:'Non-profit membership',text:'Non-academic non-profits: foreign participation or membership by country, number and percentage; foreign persons with special rights or representation; levels of membership and their rights',cond:'nonprofit'}]},
+ {n:'6',keys:['6'],title:'Foreign indebtedness',
+  text:'Does your organization, whether as borrower, surety, guarantor, or other, have any indebtedness, liabilities, or obligations to a foreign person(s)?',
+  help:'Includes debt to a U.S. entity owned or controlled, directly or indirectly, by a foreign person. Publicly traded organizations: make a good-faith effort for publicly held bonds or debt, and say what could not be obtained and why.',
+  lists:['debts'],
+  items:[
+   {id:'6-a',short:'Creditors and collateral',text:'To whom indebted or liable and what collateral was furnished or pledged; if stock, equity or assets were pledged, the loan agreement or extracts (including default procedures); financial institutions distinguished from individuals',auto:{list:'debts',need:['creditor','country','kind','collateral']}},
+   {id:'6-b',short:'Convertible debt',text:'For convertible debentures: the percentage of the organization the foreign person would own on conversion',cond:'convertible',auto:{list:'debts',filter:'convertible',need:['conversionPct']}},
+   {id:'6-c',short:'Aggregate foreign debt',text:'The aggregate foreign debt held by foreign persons or financial institutions',auto:{list:'debts',need:['amount']}},
+   {id:'6-d',short:'Defaults',text:'For loans in default: details, including dates and descriptions of litigation, supplemental agreements and continuing obligations',cond:'default'},
+   {id:'6-e',short:'Assets and liabilities',text:'Total assets and total liabilities (U.S. dollars) for the last 3 fiscal years, or every year the organization has existed if fewer',autoFn:'financials'},
+   {id:'6-f',short:'Bankruptcy',text:'Whether any entity in the organization filed bankruptcy in the past 5 years; if so, the type and full details',autoFn:'bankruptcy'},
+   {id:'6-g',short:'Control covenants',text:'Whether the foreign debt has covenants allowing outside parties to assume operational control, and what would trigger them'}]},
+ {n:'7',keys:['7a','7b'],any:true,title:'Foreign revenue',
+  lead:'During your organization’s last fiscal year, did it derive:',
+  sub:{'7a':'a. 5 percent or more of its total revenue, net income, tuition, gifts, or endowments from any single foreign person?','7b':'b. In the aggregate, 15 percent or more of its revenue, net income, gifts, tuition, or endowments from foreign persons?'},
+  text:'During your organization’s last fiscal year, did it derive: a. 5 percent or more of its total revenue, net income, tuition, gifts, or endowments from any single foreign person? b. In the aggregate, 15 percent or more of its revenue, net income, gifts, tuition, or endowments from foreign persons?',
+  help:'Last fiscal year. “Any response”: state the overall share of income from foreign sources even when both answers are No.',
+  lists:['revenueSources'],
+  items:[
+   {id:'7-a',short:'Overall foreign share',when:'any',strict:true,text:'The overall percentage of income from foreign sources, by name, citizenship, address, country of registration, nature of involvement and type of services or products (required whatever the answer)',autoFn:'revenueTotal'},
+   {id:'7-b',short:'Single sources of 5%+',text:'Each single foreign source of 5% or more of total revenue or net income',whenKey:'7a',autoFn:'revenueSingles'},
+   {id:'7-c',short:'Gifts and endowments',when:'any',text:'Academic institutions: foreign gifts and endowments, amounts overall and by country, recipient school and purpose',cond:'academic'}]},
+ {n:'8',keys:['8'],title:'Managers serving foreign persons',
+  text:'Does any individual(s) holding management positions within your organization hold positions with, or serve as consultants or representatives for any foreign person(s)?',
+  help:'Each person needs a Statement of Full Disclosure of Foreign Affiliations, which is pages 7 and 8 of the form. Fill one card per person below; the first goes into the official export and each person can be exported separately.',
+  lists:[],
+  items:[
+   {id:'8-a',short:'Person details',text:'Each person: name, title or position with you, citizenship, immigration status, and personnel security clearance or exclusion status',autoFn:'indivA'},
+   {id:'8-b',short:'Foreign persons served',text:'Each foreign person they serve, by name and address, and the capacity in which they serve',autoFn:'indivB'},
+   {id:'8-c',short:'Position details',text:'Length of involvement, positions held and their responsibilities, percentage of time devoted to each foreign interest, average visits per year, and the foreign interest’s relationship to your organization',autoFn:'indivC'}]},
+ {n:'9',keys:['9'],title:'Other foreign control or influence',
+  text:'Is there any information, not provided in response to previous questions on this form, indicating that a foreign person(s) could control or influence the operations or management of your organization in a manner that allows unauthorized access to U.S. government information or that may adversely affect performance of U.S. government contracts?',
+  help:'Anything else showing a foreign person could control or influence operations or management in a way that allows unauthorized access to U.S. Government information or harms performance of U.S. Government contracts.',
+  lists:[],
+  items:[
+   {id:'9-a',short:'Description',text:'Each foreign involvement in detail: the persons and entities, countries, methods, dates, activities and outcome, with supporting documents'}]}
+];
+const ANSWER_KEYS=['1','2','3','4','5','6','7a','7b','8','9'];
+const XFA_KEY={'1':'1a','2':'2','3':'3','4':'4','5':'5','6':'6','7a':'7a','7b':'7b','8':'8','9':'9'};
+function questionOf(n){ return QUESTIONS.find(function(q){return q.n===n;}); }
+function qId(k){ return 'q-'+(k.charAt(0)==='7'?'7':k); }
+function qName(k){ return 'Question '+k; }
+
+/* ── tables ──────────────────────────────────────────────────── */
+const CLEARANCE=['','Cleared (personnel security clearance)','Excluded from classified access','Neither yet (action pending)'];
+const LISTS={
+ owners:{q:'1',title:'Foreign owners and investors',add:'Add foreign owner',hint:'List each foreign person with any ownership, beneficial ownership or subscribed capital, direct or indirect. Percentages decide Question 1, so enter both.',fields:[
+  {k:'name',l:'Name'},{k:'kind',l:'Type',t:'select',o:['','Individual','Company','Fund','Trust','Government','Other']},
+  {k:'country',l:'Citizenship or country of registration'},{k:'pctEquity',l:'% equity',t:'num',pct:true},{k:'pctVoting',l:'% voting',t:'num',pct:true},
+  {k:'indirect',l:'Held indirectly',t:'cb'},{k:'rights',l:'Has board, veto or appointment rights',t:'cb'}]},
+ holdings:{q:'2',title:'Foreign interests the organization owns',add:'Add foreign interest',fields:[
+  {k:'name',l:'Foreign interest'},{k:'country',l:'Citizenship or country of registration'},{k:'address',l:'Address'},
+  {k:'pct',l:'% owned',t:'num',pct:true},{k:'owner',l:'Owned by (company, subsidiary or person)'},
+  {k:'mgmtOwned',l:'Owned by our management',t:'cb'},{k:'mgmtDetail',l:'Manager name, citizenship, titles here and there',showIf:'mgmtOwned'},
+  {k:'jv',l:'Joint venture',t:'cb'},{k:'purpose',l:'Purpose of the venture',showIf:'jv'},{k:'controlling',l:'Controlling partner',showIf:'jv'},
+  {k:'techShare',l:'Technology or IP sharing with a partner',t:'cb',showIf:'jv'}]},
+ mgmtForeign:{q:'3',title:'Foreign persons in governance or management',add:'Add person',fields:[
+  {k:'name',l:'Name'},{k:'title',l:'Title or position'},{k:'roles',l:'Roles and responsibilities'},{k:'citizenship',l:'Citizenship'},
+  {k:'immigration',l:'Immigration status'},{k:'status',l:'Clearance or exclusion status',t:'select',o:CLEARANCE},
+  {k:'ties',l:'Ties to owners or managers (or “None”)'}]},
+ controls:{q:'4',title:'Foreign control rights',add:'Add control right',fields:[
+  {k:'person',l:'Foreign person'},{k:'title',l:'Title or position'},{k:'citizenship',l:'Citizenship or country'},
+  {k:'authority',l:'Authorities and decisions they can make'},
+  {k:'basis',l:'Source of the power',t:'select',o:['','Ownership or voting rights','Contract, side letter or investor rights','Governance documents','Other']},
+  {k:'consent',l:'Acts',t:'select',o:['','Alone','Only with consent of others']},
+  {k:'consentForeign',l:'Those others include foreign persons',t:'cb',showIf:'consent=Only with consent of others'}]},
+ arrangements:{q:'5',title:'Foreign contracts, agreements and arrangements',add:'Add arrangement',fields:[
+  {k:'party',l:'Foreign person'},{k:'country',l:'Citizenship or country of registration'},{k:'address',l:'Address'},
+  {k:'nature',l:'Nature and length of involvement'},{k:'pctIncome',l:'% of gross income (or compensation)',t:'num',pct:true},
+  {k:'tech',l:'Technology, services or obligations involved'},
+  {k:'sensitive',l:'Defense, nuclear, CUI or classified',t:'cb'},{k:'exportCtl',l:'Export-controlled',t:'cb'},
+  {k:'usgSupplier',l:'Supplies work used on U.S. Government contracts',t:'cb'},
+  {k:'usgDetail',l:'Product or service, offerings affected, U.S. Government customers',showIf:'usgSupplier'},
+  {k:'substantial',l:'Service substantially aids our operations',t:'cb'}]},
+ debts:{q:'6',title:'Foreign indebtedness, liabilities and obligations',add:'Add obligation',fields:[
+  {k:'creditor',l:'Creditor or obligee'},{k:'country',l:'Citizenship or country of registration'},
+  {k:'kind',l:'Type',t:'select',o:['','Financial institution','Individual','Other entity']},
+  {k:'amount',l:'Amount (USD)',t:'num'},{k:'collateral',l:'Collateral furnished or pledged (or “None”)'},
+  {k:'convertible',l:'Convertible to ownership',t:'cb'},{k:'conversionPct',l:'% ownership on conversion',t:'num',pct:true,showIf:'convertible'},
+  {k:'inDefault',l:'Payments in default',t:'cb'},{k:'controlCovenant',l:'Covenant lets an outside party assume operational control',t:'cb'}]},
+ finYears:{q:'6',path:'financials.years',fixed:true,title:'Total assets and liabilities, last 3 fiscal years',fields:[
+  {k:'fy',l:'Fiscal year'},{k:'assets',l:'Total assets (USD)',t:'num'},{k:'liabilities',l:'Total liabilities (USD)',t:'num'}]},
+ revenueSources:{q:'7',path:'revenue.sources',title:'Foreign revenue sources',add:'Add foreign source',fields:[
+  {k:'name',l:'Foreign source'},{k:'country',l:'Citizenship or country of registration'},{k:'address',l:'Address'},
+  {k:'pct',l:'% of total revenue',t:'num',pct:true},{k:'nature',l:'Nature of involvement; services or products'}]},
+ covered:{q:null,path:'submission.covered',title:'Entities this consolidated SF 328 covers',add:'Add entity',fields:[
+  {k:'name',l:'Entity name'},{k:'cage',l:'CAGE'},{k:'relation',l:'Relationship',t:'select',o:['','Subsidiary','Branch office','Division','Parent']}]}
+};
+/* Statement of Full Disclosure of Foreign Affiliations (form pages 7-8).
+   xfa names the form field each answer lands in. */
+const INDIV_FIELDS=[
+ {k:'name',l:'Individual name',xfa:'name',req:true},
+ {k:'title',l:'Title or position with our organization'},
+ {k:'citizenship',l:'Citizenship'},
+ {k:'immigration',l:'Immigration status (if not a U.S. citizen)'},
+ {k:'status',l:'Clearance or exclusion status',t:'select',o:CLEARANCE},
+ {k:'foreignInterest',l:'Name of foreign interest',xfa:'foreign',req:true},
+ {k:'foreignAddress',l:'Address of foreign interest',t:'ta',xfa:'addressfor',req:true},
+ {k:'business',l:'Nature of business of the foreign interest and the products or services involved, including any dual military and commercial use',t:'ta',xfa:'business',req:true},
+ {k:'details',l:'Full details of ownership or affiliation with the foreign interest (including length of involvement)',t:'ta',xfa:'details',req:true},
+ {k:'relationship',l:'Specific relationship between the foreign interest and our organization',t:'ta',xfa:'relationship',req:true},
+ {k:'pctTime',l:'Percentage of time devoted to the foreign interest',xfa:'percentage',req:true},
+ {k:'visits',l:'Average number of visits to the foreign interest each year',xfa:'average',req:true},
+ {k:'jobForeign',l:'Job titles and specific duties with the foreign interest',t:'ta',xfa:'job',req:true},
+ {k:'dutiesUS',l:'Summary of duties with our organization',t:'ta',xfa:'summary',req:true},
+ {k:'natureUS',l:'Nature of business of our organization’s products or services (blank uses the organization’s answer)',t:'ta',xfa:'nature'},
+ {k:'agent219',l:'Ever registered as an agent of a foreign government under 18 U.S.C. § 219?',t:'select',o:['','No','Yes'],xfa:'registered',req:true},
+ {k:'agent219Detail',l:'Registration details',t:'ta',showIf:'agent219=Yes'},
+ {k:'statementDate',l:'Statement date (leave blank to date it by hand when signing)',t:'date',xfa:'signed'}
+];
+/* Only Remarks grows on the form; every other box is a fixed size at the
+   form's 8-point type, and Acrobat cuts off what does not fit. The limits
+   are estimates from each box's printed size, so the check is a warning
+   that asks someone to look at the export, never an error. */
+const BOX_LIMIT={contractorName:110,nameTitle:110,address:110,name:55,foreign:55,percentage:55,average:55,legal:85,
+  addressfor:600,business:600,details:600,relationship:600,job:600,summary:600,nature:600,registered:600};
+const BOX_LABEL={contractorName:'Contractor name (certification block)',nameTitle:'Representative’s name and title',address:'Certification address',
+  name:'Individual name',foreign:'Name of foreign interest',addressfor:'Address of foreign interest',business:'Nature of business of the foreign interest',
+  details:'Details of ownership or affiliation',relationship:'Relationship to our organization',percentage:'Percentage of time',average:'Average visits a year',
+  job:'Job titles and duties with the foreign interest',summary:'Summary of duties with our organization',nature:'Nature of our organization’s business',
+  registered:'18 U.S.C. § 219 registration',legal:'Contractor legal name (page 8)'};
+function getPath(o,p){ return p.split('.').reduce(function(a,k){return a==null?undefined:a[k];},o); }
+function setPath(o,p,v){ const ks=p.split('.'); let a=o; for(let i=0;i<ks.length-1;i++){ if(a[ks[i]]==null||typeof a[ks[i]]!=='object') a[ks[i]]={}; a=a[ks[i]]; } a[ks[ks.length-1]]=v; }
+function getList(r,key){ const spec=LISTS[key]; const p=spec&&spec.path?spec.path:key; const v=getPath(r,p); return Array.isArray(v)?v:[]; }
+
+/* ── record shape ────────────────────────────────────────────── */
+function blankRecord(){
+  const t=nowIso();
+  return {id:uid('sf'),schema:SCHEMA_VERSION,created:t,updated:t,status:'draft',submittedDate:'',parentId:'',
+    org:{legalName:'',cage:'',address:'',orgType:'',publiclyTraded:'',fyEnd:'',natureOfBusiness:'',csa:'DCSA'},
+    submission:{reason:'',consolidated:false,covered:[],priorDate:'',changeExplanation:'',annualUnchanged:false},
+    answers:{},explain:{},addressed:{},docs:[],
+    owners:[],holdings:[],mgmtForeign:[],controls:[],arrangements:[],debts:[],
+    financials:{years:[{id:uid('fy'),fy:'',assets:'',liabilities:''},{id:uid('fy'),fy:'',assets:'',liabilities:''},{id:uid('fy'),fy:'',assets:'',liabilities:''}],fewerYears:false,bankruptcy5y:''},
+    revenue:{fiscalYear:'',totalForeignPct:'',sources:[]},
+    individuals:[],
+    remarks:{general:'',includeGenerated:true,includeTables:true},
+    cert:{repName:'',repTitle:'',authority:false,address:'',dateCertified:'',witnessName:'',witnessDate:'',govRepName:''},
+    dismissed:{},audit:[{ts:t,action:'Created',detail:''}]};
+}
+/* Imported and stored records are merged onto a blank one so a record
+   written by an earlier version gains any field added since. Keys that
+   could reach an object's prototype are refused outright: the input may
+   be a backup file from anywhere. */
+const BAD_KEYS={'__proto__':1,'constructor':1,'prototype':1};
+function deepMerge(base,over){
+  if(Array.isArray(base)) return Array.isArray(over)?over:base;
+  if(base&&typeof base==='object'){
+    const o={};
+    Object.keys(base).forEach(function(k){ o[k]=(over&&typeof over==='object'&&Object.prototype.hasOwnProperty.call(over,k))?deepMerge(base[k],over[k]):base[k]; });
+    if(over&&typeof over==='object'&&!Array.isArray(over)) Object.keys(over).forEach(function(k){ if(!BAD_KEYS[k]&&!(k in o)) o[k]=over[k]; });
+    return o;
+  }
+  if(over===undefined) return base;
+  if(typeof base==='boolean') return over===true;
+  if(typeof base==='string') return over==null?'':String(over);
+  return over;
+}
+function stripBad(v){
+  if(Array.isArray(v)) return v.map(stripBad);
+  if(v&&typeof v==='object'){ const o={}; Object.keys(v).forEach(function(k){ if(!BAD_KEYS[k]) o[k]=stripBad(v[k]); }); return o; }
+  return v;
+}
+function normalizeRecord(r){
+  const b=blankRecord();
+  const out=deepMerge(b,stripBad(r||{}));
+  if(!txt(out.id)) out.id=b.id;
+  Object.keys(LISTS).forEach(function(k){
+    const p=LISTS[k].path||k; let v=getPath(out,p);
+    if(!Array.isArray(v)){ v=[]; setPath(out,p,v); }
+    for(let i=0;i<v.length;i++){ v[i]=(v[i]&&typeof v[i]==='object')?v[i]:{}; if(!txt(v[i].id)) v[i].id=uid('row'); }
+  });
+  ['docs','individuals'].forEach(function(k){ if(!Array.isArray(out[k])) out[k]=[]; out[k]=out[k].map(function(x){ x=(x&&typeof x==='object')?x:{}; if(!txt(x.id)) x.id=uid('row'); return x; }); });
+  out.docs.forEach(function(d){ if(!Array.isArray(d.covers)) d.covers=[]; d.q=txt(d.q); });
+  while(out.financials.years.length<3) out.financials.years.push({id:uid('fy'),fy:'',assets:'',liabilities:''});
+  ['answers','explain','addressed','dismissed'].forEach(function(k){ if(!out[k]||typeof out[k]!=='object'||Array.isArray(out[k])) out[k]={}; });
+  out.audit=Array.isArray(out.audit)?out.audit.filter(function(a){return a&&typeof a==='object';}):[];
+  return out;
+}
+const REASONS=[['','— choose —'],['initial','Initial facility clearance (or upgrade)'],['material','Material change'],['excludedParent','New excluded parent'],['renewal','FOCI mitigation agreement renewal'],['annual','Annual certification'],['other','Other request from the CSA']];
+function reasonLabel(v){ const f=REASONS.find(function(x){return x[0]===v;}); return f&&v?f[1]:'Reason not set'; }
+const ORG_TYPES=['','Corporation','Limited liability company','Partnership','Sole proprietorship','Academic institution','Non-academic non-profit','Other'];
+
+/* ── derived facts used by both the checks and the remarks ───── */
+function A(r,k){ return (r.answers&&r.answers[k])||''; }
+function isYes(r,k){ return A(r,k)==='yes'; }
+function qYes(r,q){ return q.keys.some(function(k){return isYes(r,k);}); }
+function qAnsweredAny(r,q){ return q.keys.some(function(k){const a=A(r,k);return a==='yes'||a==='no';}); }
+function ownerPct(o){ const e=num(o.pctEquity), v=num(o.pctVoting); return Math.max(isNaN(e)?0:e,isNaN(v)?0:v); }
+/* The instructions add together holdings of foreign persons from the same
+   country. Grouping by the typed country is the nearest the tool can get;
+   affiliated entities are a judgment the preparer has to make. */
+function countryGroups(r){
+  const g={};
+  r.owners.forEach(function(o){
+    if(isUS(o.country)) return;
+    const k=normCountry(o.country); if(!k) return;
+    if(!g[k]) g[k]={country:txt(o.country),n:0,equity:0,voting:0,rows:[]};
+    const e=num(o.pctEquity), v=num(o.pctVoting);
+    g[k].n++; g[k].equity+=isNaN(e)?0:e; g[k].voting+=isNaN(v)?0:v; g[k].rows.push(o);
+  });
+  return Object.keys(g).map(function(k){return g[k];});
+}
+function revenueSum(r){ return r.revenue.sources.reduce(function(s,x){const n=num(x.pct);return s+(isNaN(n)?0:n);},0); }
+function revenueTotal(r){ const t=num(r.revenue.totalForeignPct); return isNaN(t)?NaN:t; }
+function debtTotal(r){ return r.debts.reduce(function(s,d){const n=num(d.amount);return s+(isNaN(n)?0:n);},0); }
+function natureUS(r,i){ return txt(i.natureUS)||txt(r.org.natureOfBusiness); }
+function docsFor(r,n){ return r.docs.filter(function(d){return d.q===n;}); }
+const COND={
+  aggregate:function(r){ return countryGroups(r).some(function(g){return g.n>1&&Math.max(g.equity,g.voting)>=5;}); },
+  trust:function(r){ return r.owners.some(function(o){return o.kind==='Trust';}); },
+  jv:function(r){ return r.holdings.some(function(h){return h.jv===true;}); },
+  academic:function(r){ return r.org.orgType==='Academic institution'; },
+  nonprofit:function(r){ return r.org.orgType==='Non-academic non-profit'; },
+  convertible:function(r){ return r.debts.some(function(d){return d.convertible===true;}); },
+  'default':function(r){ return r.debts.some(function(d){return d.inDefault===true;}); }
+};
+const COND_TEXT={aggregate:'when same-country holdings reach 5% together',trust:'when a trust is an owner',jv:'when a holding is a joint venture',academic:'for academic institutions',nonprofit:'for non-academic non-profits',convertible:'when debt is convertible',
+  'default':'when a loan is in default'};
+function statementMissing(r,i){
+  return INDIV_FIELDS.filter(function(f){ if(!f.req) return false; return !filled(i[f.k]); }).map(function(f){return f.l;})
+    .concat(natureUS(r,i)?[]:['Nature of business of our organization']);
+}
+const AUTO_FN={
+  financials:function(r){ const ys=r.financials.years.filter(function(y){return filled(y.fy)&&!isNaN(num(y.assets))&&!isNaN(num(y.liabilities));}); return ys.length>=(r.financials.fewerYears?1:3); },
+  bankruptcy:function(r){ return r.financials.bankruptcy5y==='No'; },
+  revenueTotal:function(r){ const t=revenueTotal(r); if(isNaN(t)) return false; if(t===0) return true;
+    return r.revenue.sources.length>0&&r.revenue.sources.every(function(s){return ['name','country','address','pct','nature'].every(function(k){return filled(s[k]);});}); },
+  revenueSingles:function(r){ const big=r.revenue.sources.filter(function(s){return num(s.pct)>=5;}); return big.length>0&&big.every(function(s){return filled(s.name)&&filled(s.country);}); },
+  indivA:function(r){ return r.individuals.length>0&&r.individuals.every(function(i){return ['name','title','citizenship','status'].every(function(k){return filled(i[k]);})&&(isUS(i.citizenship)||filled(i.immigration));}); },
+  indivB:function(r){ return r.individuals.length>0&&r.individuals.every(function(i){return ['foreignInterest','foreignAddress','jobForeign'].every(function(k){return filled(i[k]);});}); },
+  indivC:function(r){ return r.individuals.length>0&&r.individuals.every(function(i){return ['details','jobForeign','pctTime','visits','relationship'].every(function(k){return filled(i[k]);});}); }
+};
+function itemApplies(r,q,it){
+  if(it.whenKey){ if(!isYes(r,it.whenKey)) return false; }
+  else if(it.when==='any'){ if(!qAnsweredAny(r,q)) return false; }
+  else if(!qYes(r,q)) return false;
+  if(it.cond&&!COND[it.cond](r)) return false;
+  return true;
+}
+/* What, if anything, addresses an item: linked documents first, then a
+   table that prints it in Remarks, then the preparer's own word for it. */
+function itemCoverage(r,q,it){
+  const docs=docsFor(r,q.n).filter(function(d){return (d.covers||[]).indexOf(it.id)>=0;});
+  if(docs.length) return {how:'docs',docs:docs};
+  if(r.remarks.includeTables!==false&&r.remarks.includeGenerated!==false){
+    if(it.autoFn&&AUTO_FN[it.autoFn](r)) return {how:'table'};
+    if(it.auto){
+      let rows=getList(r,it.auto.list);
+      if(it.auto.filter) rows=rows.filter(function(x){return x[it.auto.filter]===true;});
+      const ok=rows.length>0&&rows.every(function(x){
+        const need=it.auto.need.slice();
+        if(it.auto.needIf) Object.keys(it.auto.needIf).forEach(function(c){ if(x[c]===true) need.push.apply(need,it.auto.needIf[c]); });
+        return need.every(function(k){return filled(x[k]);});
+      });
+      if(ok) return {how:'table'};
+    }
+  }
+  if(r.addressed&&r.addressed[it.id]===true) return {how:'manual'};
+  return null;
+}
+
+/* ── cross-checks ────────────────────────────────────────────────
+   Every rule is data: id, severity, title, why, authority and a check.
+   The rule catalog in 02_DOCS is generated from this array, so the
+   documentation cannot describe a rule the tool does not run.
+   error = must be fixed before the record can be marked signed;
+   warn  = needs a human decision, can be marked reviewed with a note;
+   info  = a reminder. */
+const RULES=[];
+function rule(id,sev,area,title,why,ref,check){ RULES.push({id:id,sev:sev,area:area,title:title,why:why,ref:ref,check:check}); }
+const INSTR='SF 328 (Rev. 7/2026) instructions';
+function notYes(r,k){ const a=A(r,k); return a==='no'?'it is No':(a==='unsure'?'it is marked Not sure':'it is not answered'); }
+function rowLabel(x,k){ return txt(x[k])||'(unnamed row)'; }
+
+rule('ORG-01','error','Organization','Legal name entered','The certification prints it as the typed name of the contractor, and the Statement of Full Disclosure prints it as the contractor legal name.','SF 328 certification block',function(r){
+  return txt(r.org.legalName)?[]:[{msg:'Enter the organization’s legal name.',go:'f-org-legalName'}]; });
+rule('ORG-02','error','Organization','Address entered','The certification block has an address line.','SF 328 certification block',function(r){
+  return (txt(r.cert.address)||txt(r.org.address))?[]:[{msg:'Enter the organization’s address.',go:'f-org-address'}]; });
+rule('ORG-03','warn','Organization','CAGE code entered','The Statement of Full Disclosure asks for it, and DCSA files by it.','SF 328 page 8',function(r){
+  return txt(r.org.cage)?[]:[{msg:'No CAGE code. Enter it if the organization has one.',go:'f-org-cage'}]; });
+rule('ORG-04','error','Organization','CAGE code is five letters or digits','A CAGE code is exactly five characters.','SAM CAGE format',function(r){
+  const c=txt(r.org.cage); return (!c||/^[A-Za-z0-9]{5}$/.test(c))?[]:[{msg:'“'+c+'” is not a five-character CAGE code.',go:'f-org-cage'}]; });
+rule('ORG-05','warn','Organization','Organization type chosen','Questions 5 and 7 ask more of academic institutions and non-profits; the tool can only prompt for those items if it knows.',INSTR+', Questions 5 and 7',function(r){
+  return r.org.orgType?[]:[{msg:'Choose the organization type.',go:'f-org-orgType'}]; });
+rule('ORG-06','warn','Organization','Nature of business described','Page 8 asks for the nature of the organization’s products or services for every Statement of Full Disclosure.','SF 328 page 8',function(r){
+  return (isYes(r,'8')&&!txt(r.org.natureOfBusiness)&&r.individuals.some(function(i){return !txt(i.natureUS);}))?[{msg:'Describe the organization’s products or services; every Statement of Full Disclosure prints it.',go:'f-org-natureOfBusiness'}]:[]; });
+rule('SUB-01','error','Submission','Reason for this submission chosen','The reason decides what else the form needs: a material change must be explained, an annual certification refers to the earlier form.',INSTR+', Annual Certification and Material Change',function(r){
+  return r.submission.reason?[]:[{msg:'Choose why this SF 328 is being submitted.',go:'f-submission-reason'}]; });
+rule('SUB-02','error','Submission','Material change explained','Organizations reporting a material change must include a complete explanation of how foreign ownership, control or influence has changed since the last submission.',INSTR+', Material Change',function(r){
+  return (r.submission.reason==='material'&&!txt(r.submission.changeExplanation))?[{msg:'Explain what changed since the last SF 328.',go:'f-submission-changeExplanation'}]:[]; });
+rule('SUB-03','warn','Submission','Earlier SF 328 dated','A material change, annual certification or renewal refers back to the form it updates.',INSTR+', Annual Certification and Material Change',function(r){
+  const s=r.submission; return (['material','annual','renewal'].indexOf(s.reason)>=0&&!validIso(s.priorDate))?[{msg:'Enter the date of the previous SF 328.',go:'f-submission-priorDate'}]:[]; });
+rule('SUB-04','error','Submission','Consolidated form lists what it covers','A consolidated SF 328 from the highest cleared entity has to say which subsidiaries, branches and divisions it covers.','DCSA SF 328 job aid (consolidated forms)',function(r){
+  const s=r.submission; if(!s.consolidated) return [];
+  const named=s.covered.filter(function(e){return txt(e.name);});
+  const out=[]; if(!named.length) out.push({msg:'List the entities this consolidated SF 328 covers.',go:'list-covered'});
+  s.covered.forEach(function(e){ if(!txt(e.name)) out.push({msg:'A covered entity has no name.',go:'row-'+e.id,key:e.id}); });
+  return out; });
+rule('SUB-05','warn','Submission','Annual certification confirms nothing changed','Annual certification affirms that previously submitted responses have not changed. If they have, it is a material change instead.',INSTR+', Annual Certification',function(r){
+  return (r.submission.reason==='annual'&&!r.submission.annualUnchanged)?[{msg:'Confirm the earlier responses have not changed, or change the reason to Material change.',go:'f-submission-annualUnchanged'}]:[]; });
+
+rule('ANS-01','error','Answers','Every question answered','Failure to answer all questions may serve as a basis for denial or revocation of clearance.','SF 328 penalty notice',function(r){
+  return ANSWER_KEYS.filter(function(k){return !A(r,k);}).map(function(k){return {msg:qName(k)+' has no answer.',go:qId(k),key:k};}); });
+rule('ANS-02','error','Answers','No question left “Not sure”','The form is certified under 18 U.S.C. § 1001. Settle each open question before anyone signs.','SF 328 penalty notice; 18 U.S.C. § 1001',function(r){
+  return ANSWER_KEYS.filter(function(k){return A(r,k)==='unsure';}).map(function(k){return {msg:qName(k)+' is marked Not sure. Settle it before signing.',go:qId(k),key:k};}); });
+rule('ANS-03','error','Answers','Every Yes says why','Each Yes needs a full statement in Remarks or an attachment; a bare Yes is incomplete.',INSTR,function(r){
+  const out=[];
+  QUESTIONS.forEach(function(q){
+    if(!qYes(r,q)) return;
+    const hasTable=(q.lists||[]).some(function(l){return getList(r,l).length>0;})||(q.n==='8'&&r.individuals.length>0);
+    if(!txt(r.explain[q.n])&&!docsFor(r,q.n).length&&!hasTable) out.push({msg:'Question '+q.n+' is Yes with nothing to say why. Fill the table, write an explanation or link a document.',go:'q-'+q.n,key:q.n});
+  });
+  return out; });
+rule('ANS-04','warn','Supporting items','Every supporting item addressed','SF 328s not addressing the mandatory items in the instructions are treated as incomplete and could lengthen processing.',INSTR,function(r){
+  const out=[];
+  QUESTIONS.forEach(function(q){ q.items.forEach(function(it){
+    if(it.strict||!itemApplies(r,q,it)||itemCoverage(r,q,it)) return;
+    out.push({msg:'Question '+q.n+': nothing addresses “'+it.short+'”. Link a document, complete the table, or tick “Addressed”.',go:'item-'+it.id,key:it.id});
+  }); });
+  return out; });
+rule('ANS-05','error','Supporting items','“Any response” items addressed','Questions 4 and 7 ask for information whatever the answer: governance excerpts for Question 4, the overall foreign share of income for Question 7.',INSTR+', Questions 4 and 7',function(r){
+  const out=[];
+  QUESTIONS.forEach(function(q){ q.items.forEach(function(it){
+    if(!it.strict||!itemApplies(r,q,it)||itemCoverage(r,q,it)) return;
+    out.push({msg:'Question '+q.n+' needs “'+it.short+'” whatever the answer.',go:'item-'+it.id,key:it.id});
+  }); });
+  return out; });
+rule('DOC-01','error','Supporting items','Supporting documents named and dated','All responses referencing supporting documentation must include the name and date of the document.',INSTR+', NOTE',function(r){
+  const out=[];
+  r.docs.forEach(function(d){
+    if(!txt(d.title)) out.push({msg:'A Question '+d.q+' supporting document has no name.',go:'row-'+d.id,key:d.id+':t'});
+    if(!validIso(d.date)) out.push({msg:'“'+(txt(d.title)||'Unnamed document')+'” (Question '+d.q+') has no date.',go:'row-'+d.id,key:d.id+':d'});
+  });
+  return out; });
+rule('DOC-02','warn','Supporting items','Documents say what they support','A document not linked to any item does not count toward the checklist, and a reviewer cannot tell why it is attached.',INSTR,function(r){
+  return r.docs.filter(function(d){return !(d.covers||[]).length;}).map(function(d){return {msg:'“'+(txt(d.title)||'Unnamed document')+'” (Question '+d.q+') is not linked to any item.',go:'row-'+d.id,key:d.id};}); });
+rule('DATA-01','error','Data','Numbers are numbers, percentages 0–100','A percentage the tool cannot read cannot be cross-checked, and one over 100 is a typing error.','Tool data check',function(r){
+  const out=[];
+  Object.keys(LISTS).forEach(function(k){ LISTS[k].fields.forEach(function(f){ if(f.t!=='num') return;
+    getList(r,k).forEach(function(x){ const v=txt(x[f.k]); if(!v) return; const n=num(v);
+      if(isNaN(n)) out.push({msg:LISTS[k].title+': “'+v+'” in '+f.l+' is not a number.',go:'row-'+x.id,key:x.id+':'+f.k});
+      else if(f.pct&&(n<0||n>100)) out.push({msg:LISTS[k].title+': '+f.l+' must be between 0 and 100 (it is '+v+').',go:'row-'+x.id,key:x.id+':'+f.k});
+      else if(!f.pct&&n<0) out.push({msg:LISTS[k].title+': '+f.l+' cannot be negative.',go:'row-'+x.id,key:x.id+':'+f.k}); }); }); });
+  const t=txt(r.revenue.totalForeignPct);
+  if(t){ const n=num(t); if(isNaN(n)||n<0||n>100) out.push({msg:'The overall foreign share of revenue must be a percentage between 0 and 100.',go:'f-revenue-totalForeignPct',key:'rev'}); }
+  r.individuals.forEach(function(i){ const p=txt(i.pctTime); if(p){ const n=num(p); if(isNaN(n)||n<0||n>100) out.push({msg:rowLabel(i,'name')+': percentage of time must be between 0 and 100.',go:'row-'+i.id,key:i.id+':pct'}); } });
+  return out; });
+rule('DATE-01','error','Data','Dates are real and not in the future','A certification, witness or document date that has not happened yet cannot be true.','Tool data check',function(r){
+  const out=[], today=todayIso();
+  function chk(v,label,go,key){ if(!txt(v)) return; if(!validIso(v)) out.push({msg:label+' is not a valid date.',go:go,key:key}); else if(v>today) out.push({msg:label+' is in the future.',go:go,key:key}); }
+  chk(r.submission.priorDate,'The previous SF 328 date','f-submission-priorDate','prior');
+  chk(r.cert.dateCertified,'The date certified','f-cert-dateCertified','cert');
+  chk(r.cert.witnessDate,'The witness date','f-cert-witnessDate','wit');
+  r.docs.forEach(function(d){ chk(d.date,'The date of “'+(txt(d.title)||'a document')+'”','row-'+d.id,d.id); });
+  r.individuals.forEach(function(i){ chk(i.statementDate,'The statement date for '+rowLabel(i,'name'),'row-'+i.id,i.id); });
+  return out; });
+rule('FIT-01','warn','Data','Text fits its box on the form','Only Remarks grows. The other boxes are a fixed size, and Acrobat cuts off text that does not fit. The limits are estimates: open the export and look, and move the rest to Remarks or a continuation sheet.','SF 328 form layout',function(r){
+  const out=[], m=buildXfaModel(r);
+  ['contractorName','nameTitle','address'].forEach(function(k){ const v=m.cert[k]||'';
+    if(v.length>BOX_LIMIT[k]) out.push({msg:BOX_LABEL[k]+' is '+v.length+' characters; the box holds about '+BOX_LIMIT[k]+'.',go:k==='nameTitle'?'f-cert-repName':(k==='address'?(txt(r.cert.address)?'f-cert-address':'f-org-address'):'f-org-legalName'),key:k}); });
+  r.individuals.forEach(function(i){ const s=statementFields(r,i);
+    Object.keys(s).forEach(function(k){ const lim=BOX_LIMIT[k]; if(lim&&s[k].length>lim) out.push({msg:rowLabel(i,'name')+': '+BOX_LABEL[k]+' is '+s[k].length+' characters; the box holds about '+lim+'.',go:'row-'+i.id,key:i.id+':'+k}); }); });
+  return out; });
+
+rule('Q1-01','error','Question 1','A foreign owner of 5% or more makes Question 1 Yes','Question 1 is Yes when any foreign person owns, beneficially owns or subscribes to 5% or more of any class, directly or indirectly.','SF 328 Question 1',function(r){
+  if(isYes(r,'1')) return [];
+  return r.owners.filter(function(o){return !isUS(o.country)&&ownerPct(o)>=5;}).map(function(o){return {msg:rowLabel(o,'name')+' holds '+round2(ownerPct(o))+'%, so Question 1 must be Yes ('+notYes(r,'1')+').',go:'row-'+o.id,key:o.id};}); });
+rule('Q1-02','error','Question 1','Same-country holdings are added together','Holdings of 5% or more in aggregate by foreign persons from the same country, or within affiliated entities, count toward Question 1.',INSTR+', Question 1',function(r){
+  if(isYes(r,'1')) return [];
+  return countryGroups(r).filter(function(g){return g.n>1&&Math.max(g.equity,g.voting)>=5&&g.rows.every(function(o){return ownerPct(o)<5;});})
+    .map(function(g){return {msg:g.n+' owners from '+g.country+' hold '+round2(Math.max(g.equity,g.voting))+'% together, so Question 1 must be Yes ('+notYes(r,'1')+').',go:'list-owners',key:normCountry(g.country)};}); });
+rule('Q1-03','warn','Question 1','A Yes names the foreign owners','The instructions ask for each owner by name, citizenship and percentage.',INSTR+', Question 1',function(r){
+  return (isYes(r,'1')&&!r.owners.length)?[{msg:'Question 1 is Yes but no foreign owner is listed.',go:'list-owners'}]:[]; });
+rule('Q1-04','error','Question 1','Ownership adds up to 100% or less','Equity or voting totals over 100% mean a percentage was mistyped or double-counted.','Tool data check',function(r){
+  const e=r.owners.reduce(function(s,o){const n=num(o.pctEquity);return s+(isNaN(n)?0:n);},0), v=r.owners.reduce(function(s,o){const n=num(o.pctVoting);return s+(isNaN(n)?0:n);},0);
+  const out=[]; if(e>100.0001) out.push({msg:'Foreign equity adds up to '+round2(e)+'%.',go:'list-owners',key:'e'}); if(v>100.0001) out.push({msg:'Foreign voting adds up to '+round2(v)+'%.',go:'list-owners',key:'v'}); return out; });
+rule('Q1-05','warn','Question 1','Owners listed are foreign','This table is for foreign persons. A U.S. citizen who is a dual national is a U.S. person; an entity controlled by a foreign person is itself foreign.','31 CFR 800.224 (as used by the form)',function(r){
+  return r.owners.filter(function(o){return isUS(o.country);}).map(function(o){return {msg:rowLabel(o,'name')+' is listed as U.S. Remove it, or record the country of whoever controls it.',go:'row-'+o.id,key:o.id};}); });
+rule('Q1-06','info','Question 1','Private funds may report directly','A private fund that will not disclose its investors to you may send them directly to your CSA point of contact.',INSTR+', Question 1 NOTE',function(r){
+  return r.owners.filter(function(o){return o.kind==='Fund';}).map(function(o){return {msg:rowLabel(o,'name')+' is a fund: if it will not disclose its investors to you, it can send them to your CSA directly.',go:'row-'+o.id,key:o.id};}); });
+
+rule('Q2-01','error','Question 2','A holding of 10% or more makes Question 2 Yes','Question 2 is Yes when the organization owns 10% or more of any foreign interest, directly or through subsidiaries or affiliates.','SF 328 Question 2',function(r){
+  if(isYes(r,'2')) return [];
+  return r.holdings.filter(function(h){return num(h.pct)>=10;}).map(function(h){return {msg:'You own '+round2(num(h.pct))+'% of '+rowLabel(h,'name')+', so Question 2 must be Yes ('+notYes(r,'2')+').',go:'row-'+h.id,key:h.id};}); });
+rule('Q2-02','error','Question 2','Technology sharing with a joint venture partner makes Question 5 Yes','The instructions say a technology or intellectual property sharing agreement with a foreign joint venture partner, formal or not, requires an affirmative Question 5.',INSTR+', Question 2 NOTE',function(r){
+  if(isYes(r,'5')) return [];
+  return r.holdings.filter(function(h){return h.jv===true&&h.techShare===true;}).map(function(h){return {msg:rowLabel(h,'name')+' shares technology or IP with a joint venture partner, so Question 5 must be Yes ('+notYes(r,'5')+').',go:'row-'+h.id,key:h.id};}); });
+rule('Q2-03','warn','Question 2','A Yes lists the foreign interests','The instructions ask for each foreign interest by name, country, owner and percentage.',INSTR+', Question 2',function(r){
+  return (isYes(r,'2')&&!r.holdings.length)?[{msg:'Question 2 is Yes but no foreign interest is listed.',go:'list-holdings'}]:[]; });
+rule('Q2-04','warn','Question 2','A 10% foreign interest usually belongs in Question 5','Question 5 explicitly reaches subsidiaries and interests in which the organization owns 10% or more.',INSTR+', Question 5',function(r){
+  return ((isYes(r,'2')||r.holdings.some(function(h){return num(h.pct)>=10;}))&&A(r,'5')==='no')?[{msg:'You own 10% or more of a foreign interest but Question 5 is No. Question 5 covers subsidiaries and 10% interests.',go:'q-5'}]:[]; });
+rule('Q2-05','warn','Question 2','Joint ventures name their purpose and controlling partner','For each foreign joint venture the instructions ask for its purpose and the controlling partner.',INSTR+', Question 2',function(r){
+  return r.holdings.filter(function(h){return h.jv===true&&(!txt(h.purpose)||!txt(h.controlling));}).map(function(h){return {msg:rowLabel(h,'name')+': give the venture’s purpose and its controlling partner.',go:'row-'+h.id,key:h.id};}); });
+
+rule('Q3-01','error','Question 3','A foreign person in management makes Question 3 Yes','Question 3 is Yes when any foreign person serves on the governing body or holds a management position.','SF 328 Question 3',function(r){
+  if(isYes(r,'3')) return [];
+  return r.mgmtForeign.filter(function(p){return !isUS(p.citizenship);}).map(function(p){return {msg:rowLabel(p,'name')+' is listed in management, so Question 3 must be Yes ('+notYes(r,'3')+').',go:'row-'+p.id,key:p.id};}); });
+rule('Q3-02','error','Question 3','Clearance or exclusion status for each foreign manager','The instructions ask for each foreign person’s personnel security clearance or exclusion status.',INSTR+', Question 3; 32 CFR 117.7(c)',function(r){
+  return r.mgmtForeign.filter(function(p){return !txt(p.status);}).map(function(p){return {msg:rowLabel(p,'name')+': give the clearance or exclusion status.',go:'row-'+p.id,key:p.id};}); });
+rule('Q3-03','warn','Question 3','A Yes names the person','The instructions ask for each foreign person by name, title, roles, citizenship and immigration status.',INSTR+', Question 3',function(r){
+  return (isYes(r,'3')&&!r.mgmtForeign.length)?[{msg:'Question 3 is Yes but no person is listed.',go:'list-mgmtForeign'}]:[]; });
+rule('Q3-04','warn','Question 3','A foreign officer or director usually has decision authority','Question 4 covers the power to direct decisions or activities; most management positions carry some.','SF 328 Questions 3 and 4',function(r){
+  return (isYes(r,'3')&&A(r,'4')==='no')?[{msg:'Question 3 is Yes but Question 4 is No. Confirm the foreign manager has no binding or decision-making authority.',go:'q-4'}]:[]; });
+rule('Q3-05','error','Question 3','A foreign national in Question 8 is in management','Question 8 is about people holding management positions; one who is not a U.S. citizen is a foreign person in management.','SF 328 Questions 3 and 8',function(r){
+  if(isYes(r,'3')) return [];
+  return r.individuals.filter(function(i){return filled(i.citizenship)&&!isUS(i.citizenship);}).map(function(i){return {msg:rowLabel(i,'name')+' ('+txt(i.citizenship)+') holds a management position, so Question 3 must be Yes ('+notYes(r,'3')+').',go:'row-'+i.id,key:i.id};}); });
+rule('Q3-06','warn','Question 3','People listed are foreign','This table is for foreign persons. A dual national with U.S. citizenship is a U.S. person.','SF 328 Question 3',function(r){
+  return r.mgmtForeign.filter(function(p){return isUS(p.citizenship);}).map(function(p){return {msg:rowLabel(p,'name')+' is listed with U.S. citizenship. Remove the row if they are not a foreign person.',go:'row-'+p.id,key:p.id};}); });
+
+rule('Q4-01','error','Question 4','Listed control rights make Question 4 Yes','Question 4 is Yes if the power exists, whether or not exercised.','SF 328 Question 4',function(r){
+  if(isYes(r,'4')) return [];
+  return r.controls.map(function(c){return {msg:rowLabel(c,'person')+' has listed control rights, so Question 4 must be Yes ('+notYes(r,'4')+').',go:'row-'+c.id,key:c.id};}); });
+rule('Q4-02','error','Question 4','Board, veto or appointment rights make Question 4 Yes','A foreign owner’s right to appoint a director or veto decisions is the power Question 4 asks about, exercised or not.',INSTR+', Question 4 NOTE',function(r){
+  if(isYes(r,'4')) return [];
+  return r.owners.filter(function(o){return o.rights===true&&!isUS(o.country);}).map(function(o){return {msg:rowLabel(o,'name')+' has board, veto or appointment rights, so Question 4 must be Yes ('+notYes(r,'4')+').',go:'row-'+o.id,key:o.id};}); });
+rule('Q4-03','error','Question 4','A foreign voting majority makes Question 4 Yes','A holder of more than half the votes can control the election of the governing body.','SF 328 Question 4',function(r){
+  if(isYes(r,'4')) return [];
+  return r.owners.filter(function(o){return !isUS(o.country)&&num(o.pctVoting)>50;}).map(function(o){return {msg:rowLabel(o,'name')+' holds '+round2(num(o.pctVoting))+'% of the vote, so Question 4 must be Yes ('+notYes(r,'4')+').',go:'row-'+o.id,key:o.id};}); });
+rule('Q4-04','error','Question 4','A lender’s right to take operational control makes Question 4 Yes','Power that may be invoked by contractual arrangement counts, whether or not exercised.',INSTR+', Questions 4 and 6',function(r){
+  if(isYes(r,'4')) return [];
+  return r.debts.filter(function(d){return d.controlCovenant===true;}).map(function(d){return {msg:rowLabel(d,'creditor')+' can assume operational control under a covenant, so Question 4 must be Yes ('+notYes(r,'4')+').',go:'row-'+d.id,key:d.id};}); });
+rule('Q4-05','warn','Question 4','A Yes says who holds the power','The instructions ask for each foreign person with the power, their authorities and whether they act alone.',INSTR+', Question 4',function(r){
+  return (isYes(r,'4')&&!r.controls.length&&!txt(r.explain['4']))?[{msg:'Question 4 is Yes but nobody with control rights is listed.',go:'list-controls'}]:[]; });
+
+rule('Q5-01','error','Question 5','Listed arrangements make Question 5 Yes','Question 5 is Yes for any contract, agreement, understanding, grant, side letter or arrangement with a foreign person.','SF 328 Question 5',function(r){
+  if(isYes(r,'5')||!r.arrangements.length) return [];
+  return [{msg:plural(r.arrangements.length,'foreign arrangement')+' listed, so Question 5 must be Yes ('+notYes(r,'5')+').',go:'list-arrangements'}]; });
+rule('Q5-02','error','Question 5','Suppliers on U.S. Government work are fully identified','Every foreign supplier used on U.S. Government contracts, and every foreign provider of a service that substantially aids operations, must be fully identified, even when the rest is summarized.',INSTR+', Question 5',function(r){
+  return r.arrangements.filter(function(a){return (a.usgSupplier===true||a.substantial===true)&&!(txt(a.party)&&txt(a.country)&&txt(a.address)&&txt(a.nature));})
+    .map(function(a){return {msg:rowLabel(a,'party')+': give name, country, address and nature in full.',go:'row-'+a.id,key:a.id};}); });
+rule('Q5-03','warn','Question 5','Foreign revenue implies an arrangement','Income from a foreign person almost always rests on a contract, agreement or understanding.','SF 328 Questions 5 and 7',function(r){
+  const rev=isYes(r,'7a')||isYes(r,'7b')||r.revenue.sources.length>0;
+  return (rev&&A(r,'5')==='no')?[{msg:'You report foreign revenue under Question 7 but Question 5 is No.',go:'q-5'}]:[]; });
+rule('Q5-04','warn','Question 5','A foreign lender is an arrangement','Question 5 explicitly lists financial institutions.',INSTR+', Question 5',function(r){
+  return ((isYes(r,'6')||r.debts.length>0)&&A(r,'5')==='no')?[{msg:'You report foreign debt under Question 6 but Question 5 is No. Question 5 covers financial institutions.',go:'q-5'}]:[]; });
+rule('Q5-05','warn','Question 5','A Yes lists the arrangements','The instructions ask for each foreign person, or a generalized statement by country for many small non-defense involvements.',INSTR+', Question 5',function(r){
+  return (isYes(r,'5')&&!r.arrangements.length&&!txt(r.explain['5']))?[{msg:'Question 5 is Yes but no arrangement is listed or described.',go:'list-arrangements'}]:[]; });
+rule('Q5-06','info','Question 5','Export-controlled work needs export-compliance detail','For export-controlled technology, foreign contractors must also describe export compliance and any known violations.',INSTR+', Question 5',function(r){
+  return r.arrangements.filter(function(a){return a.exportCtl===true;}).map(function(a){return {msg:rowLabel(a,'party')+' involves export-controlled technology or information. Describe it, and any export-compliance issues, in the explanation.',go:'row-'+a.id,key:a.id};}); });
+rule('Q5-07','info','Question 5','Many small involvements can be summarized','Where there are many involvements that are not defense or nuclear related and are each under 5% of gross income, a generalized statement by country is allowed.',INSTR+', Question 5',function(r){
+  const small=r.arrangements.filter(function(a){return a.sensitive!==true&&a.usgSupplier!==true&&a.substantial!==true&&num(a.pctIncome)<5;});
+  return small.length>=10?[{msg:plural(small.length,'small non-defense arrangement')+' could be summarized by country in the explanation.',go:'list-arrangements'}]:[]; });
+
+rule('Q6-01','error','Question 6','Listed foreign debt makes Question 6 Yes','Question 6 is Yes for any indebtedness, liability or obligation to a foreign person, as borrower, surety, guarantor or otherwise.','SF 328 Question 6',function(r){
+  if(isYes(r,'6')||!r.debts.length) return [];
+  return [{msg:plural(r.debts.length,'foreign obligation')+' listed, so Question 6 must be Yes ('+notYes(r,'6')+').',go:'list-debts'}]; });
+rule('Q6-02','error','Question 6','Three years of total assets and liabilities','A Yes to Question 6 needs total assets and total liabilities for the last 3 fiscal years, or every year the organization has existed.',INSTR+', Question 6',function(r){
+  if(!isYes(r,'6')) return [];
+  return AUTO_FN.financials(r)?[]:[{msg:'Enter total assets and total liabilities for '+(r.financials.fewerYears?'each fiscal year the organization has existed':'the last 3 fiscal years')+'.',go:'list-finYears'}]; });
+rule('Q6-03','error','Question 6','Bankruptcy question answered','A Yes to Question 6 must say whether any entity in the organization filed bankruptcy in the past 5 years.',INSTR+', Question 6',function(r){
+  if(!isYes(r,'6')) return [];
+  if(!r.financials.bankruptcy5y) return [{msg:'Say whether any entity filed bankruptcy in the past 5 years.',go:'f-financials-bankruptcy5y'}];
+  return (r.financials.bankruptcy5y==='Yes'&&!txt(r.explain['6']))?[{msg:'Describe the bankruptcy: type, dates, litigation and continuing obligations.',go:'f-explain-6'}]:[]; });
+rule('Q6-04','warn','Question 6','Conversion would create foreign ownership','Convertible debt that would give a foreign person 5% or more on conversion bears on Question 1 and must state the percentage.',INSTR+', Question 6',function(r){
+  const out=[];
+  r.debts.forEach(function(d){ if(d.convertible!==true) return;
+    if(!txt(d.conversionPct)) out.push({msg:rowLabel(d,'creditor')+' is convertible: give the ownership percentage on conversion.',go:'row-'+d.id,key:d.id+':p'});
+    else if(num(d.conversionPct)>=5&&!isYes(r,'1')) out.push({msg:'On conversion '+rowLabel(d,'creditor')+' would own '+round2(num(d.conversionPct))+'%. Explain how that bears on Question 1.',go:'row-'+d.id,key:d.id+':q1'}); });
+  return out; });
+rule('Q6-05','warn','Question 6','Defaults are described','For loans in default the instructions ask for dates and descriptions of litigation, supplemental agreements and continuing obligations.',INSTR+', Question 6',function(r){
+  return (r.debts.some(function(d){return d.inDefault===true;})&&!txt(r.explain['6']))?[{msg:'A foreign loan is in default. Describe it in the Question 6 explanation.',go:'f-explain-6'}]:[]; });
+rule('Q6-06','warn','Question 6','A Yes lists the creditors','The instructions ask to whom the organization is indebted or liable, and what collateral was pledged.',INSTR+', Question 6',function(r){
+  return (isYes(r,'6')&&!r.debts.length)?[{msg:'Question 6 is Yes but no creditor is listed.',go:'list-debts'}]:[]; });
+rule('Q6-07','info','Question 6','Debt to foreign-controlled U.S. lenders counts','Question 6 must be answered Yes if the debt is with a U.S. entity owned or controlled by a foreign person.',INSTR+', Question 6 NOTE',function(r){
+  return (A(r,'6')==='no')?[{msg:'Question 6 is No. Check that no lender is a U.S. entity owned or controlled by a foreign person.',go:'q-6'}]:[]; });
+
+rule('Q7-01','error','Question 7','A single foreign source of 5% or more makes 7a Yes','7a is Yes when any single foreign person provided 5% or more of total revenue, net income, tuition, gifts or endowments.','SF 328 Question 7a',function(r){
+  if(isYes(r,'7a')) return [];
+  return r.revenue.sources.filter(function(s){return num(s.pct)>=5;}).map(function(s){return {msg:rowLabel(s,'name')+' provided '+round2(num(s.pct))+'%, so 7a must be Yes ('+notYes(r,'7a')+').',go:'row-'+s.id,key:s.id};}); });
+rule('Q7-02','error','Question 7','A Yes to 7a names the 5% source','The instructions ask to identify any single foreign source of 5% or more.',INSTR+', Question 7',function(r){
+  return (isYes(r,'7a')&&!r.revenue.sources.some(function(s){return num(s.pct)>=5;}))?[{msg:'7a is Yes but no source of 5% or more is listed.',go:'list-revenueSources'}]:[]; });
+rule('Q7-03','error','Question 7','Foreign revenue of 15% or more makes 7b Yes','7b is Yes when foreign persons together provided 15% or more.','SF 328 Question 7b',function(r){
+  if(isYes(r,'7b')) return [];
+  const t=revenueTotal(r), s=revenueSum(r), m=Math.max(isNaN(t)?0:t,s);
+  return m>=15?[{msg:'Foreign sources provided '+round2(m)+'% in total, so 7b must be Yes ('+notYes(r,'7b')+').',go:'q-7'}]:[]; });
+rule('Q7-04','error','Question 7','A Yes to 7b is supported by the total','A Yes to 7b with a stated foreign share under 15% contradicts itself.','SF 328 Question 7b',function(r){
+  const t=revenueTotal(r);
+  return (isYes(r,'7b')&&!isNaN(t)&&t<15&&revenueSum(r)<15)?[{msg:'7b is Yes but the overall foreign share is '+round2(t)+'%.',go:'f-revenue-totalForeignPct'}]:[]; });
+rule('Q7-05','error','Question 7','The total covers the listed sources','The overall foreign share cannot be smaller than the sources listed under it.','Tool data check',function(r){
+  const t=revenueTotal(r), s=revenueSum(r);
+  return (!isNaN(t)&&s>t+0.0001)?[{msg:'Listed sources add up to '+round2(s)+'% but the overall foreign share is '+round2(t)+'%.',go:'f-revenue-totalForeignPct'}]:[]; });
+rule('Q7-06','warn','Question 7','Fiscal year identified','Question 7 is about the last fiscal year; say which one.','SF 328 Question 7',function(r){
+  return (qAnsweredAny(r,questionOf('7'))&&!txt(r.revenue.fiscalYear))?[{msg:'Say which fiscal year the revenue figures cover.',go:'f-revenue-fiscalYear'}]:[]; });
+
+rule('Q8-01','error','Question 8','Listed people make Question 8 Yes','Question 8 is Yes when anyone in a management position holds a position with, consults for or represents a foreign person.','SF 328 Question 8',function(r){
+  if(isYes(r,'8')||!r.individuals.length) return [];
+  return [{msg:plural(r.individuals.length,'person')+' listed, so Question 8 must be Yes ('+notYes(r,'8')+').',go:'list-individuals'}]; });
+rule('Q8-02','warn','Question 8','A Yes names each person','Each person needs a Statement of Full Disclosure of Foreign Affiliations.','SF 328 pages 7–8',function(r){
+  return (isYes(r,'8')&&!r.individuals.length)?[{msg:'Question 8 is Yes but no person is listed.',go:'list-individuals'}]:[]; });
+rule('Q8-03','error','Question 8','Statement of Full Disclosure complete','Every box on pages 7 and 8 is asked of each person; a blank box is an incomplete statement.','SF 328 pages 7–8',function(r){
+  if(!isYes(r,'8')) return [];
+  return r.individuals.map(function(i){ const m=statementMissing(r,i); return m.length?{msg:rowLabel(i,'name')+': '+plural(m.length,'statement box')+' blank ('+m.slice(0,3).join('; ')+(m.length>3?'; …':'')+').',go:'row-'+i.id,key:i.id}:null; }).filter(Boolean); });
+rule('Q8-04','error','Question 8','Status and citizenship for each person','The instructions ask for name, title, citizenship, immigration status, and clearance or exclusion status.',INSTR+', Question 8',function(r){
+  if(!isYes(r,'8')) return [];
+  return r.individuals.filter(function(i){return !txt(i.title)||!txt(i.citizenship)||!txt(i.status)||(!isUS(i.citizenship)&&!txt(i.immigration));})
+    .map(function(i){return {msg:rowLabel(i,'name')+': give title, citizenship, '+(isUS(i.citizenship)?'':'immigration status, ')+'and clearance or exclusion status.',go:'row-'+i.id,key:i.id};}); });
+rule('Q8-05','info','Question 8','One statement per person','The form holds one Statement of Full Disclosure. The official export carries the first person; export the others from their cards.','SF 328 pages 7–8',function(r){
+  return (isYes(r,'8')&&r.individuals.length>1)?[{msg:'Export a separate Statement of Full Disclosure for each of the other '+plural(r.individuals.length-1,'person')+'.',go:'list-individuals'}]:[]; });
+
+rule('Q9-01','error','Question 9','A Yes to Question 9 is described','The instructions ask for each foreign involvement in detail.',INSTR+', Question 9',function(r){
+  return (isYes(r,'9')&&!txt(r.explain['9']))?[{msg:'Describe what Question 9 is about.',go:'f-explain-9'}]:[]; });
+rule('Q9-02','warn','Question 9','A registered foreign agent bears on Question 9','Registration as an agent of a foreign government under 18 U.S.C. § 219 is information about foreign influence.','18 U.S.C. § 219; SF 328 Question 9',function(r){
+  if(isYes(r,'9')) return [];
+  return r.individuals.filter(function(i){return i.agent219==='Yes';}).map(function(i){return {msg:rowLabel(i,'name')+' has registered as a foreign agent. Consider Question 9 ('+notYes(r,'9')+').',go:'row-'+i.id,key:i.id};}); });
+rule('Q9-03','warn','Question 9','Registration details given','Page 8 asks for details when the answer is Yes.','SF 328 page 8',function(r){
+  return r.individuals.filter(function(i){return i.agent219==='Yes'&&!txt(i.agent219Detail);}).map(function(i){return {msg:rowLabel(i,'name')+': give the 18 U.S.C. § 219 registration details.',go:'row-'+i.id,key:i.id};}); });
+
+rule('CERT-01','error','Certification','Authorized representative named','The form is signed by someone with authority to bind the organization, and their name and title print under the signature.','SF 328 certification block',function(r){
+  const out=[]; if(!txt(r.cert.repName)) out.push({msg:'Enter the authorized representative’s name.',go:'f-cert-repName',key:'n'}); if(!txt(r.cert.repTitle)) out.push({msg:'Enter the authorized representative’s title.',go:'f-cert-repTitle',key:'t'}); return out; });
+rule('CERT-02','error','Certification','Authority to bind confirmed','The signer certifies they were duly appointed to the position and have authority to bind the business entity.','SF 328 certification',function(r){
+  return r.cert.authority===true?[]:[{msg:'Confirm the signer has authority to bind the organization.',go:'f-cert-authority'}]; });
+rule('CERT-03','warn','Certification','Witness identified','A witness must personally watch the representative sign, and their name is typed or printed under their signature.','SF 328 witness NOTE',function(r){
+  return txt(r.cert.witnessName)?[]:[{msg:'Name the witness who will watch the signing.',go:'f-cert-witnessName'}]; });
+rule('CERT-04','error','Certification','The witness is not the signer','A witness personally observes someone else sign.','SF 328 witness NOTE',function(r){
+  return (txt(r.cert.witnessName)&&normName(r.cert.witnessName)===normName(r.cert.repName))?[{msg:'The witness and the signer are the same person.',go:'f-cert-witnessName'}]:[]; });
+rule('CERT-05','error','Certification','The witness is not the Government representative','The witness cannot be the same person who accepts the form as the Government representative.','SF 328 witness NOTE',function(r){
+  return (txt(r.cert.witnessName)&&txt(r.cert.govRepName)&&normName(r.cert.witnessName)===normName(r.cert.govRepName))?[{msg:'The witness is also the Government representative accepting the form.',go:'f-cert-witnessName'}]:[]; });
+rule('CERT-06','warn','Certification','Witness date matches the date certified','The witness watches the signing, so the two dates are normally the same.','SF 328 witness NOTE',function(r){
+  const a=r.cert.witnessDate, b=r.cert.dateCertified;
+  return (validIso(a)&&validIso(b)&&a!==b)?[{msg:'The witness date ('+a+') differs from the date certified ('+b+').',go:'f-cert-witnessDate'}]:[]; });
+
+/* ── running the checks ──────────────────────────────────────── */
+function validate(r){
+  const out=[];
+  RULES.forEach(function(ru){
+    let res;
+    try{ res=ru.check(r)||[]; }catch(e){ res=[{msg:'This check could not run: '+e.message,key:'exception'}]; }
+    res.forEach(function(f){
+      const key=ru.id+'|'+(f.key==null?'':f.key);
+      out.push({rule:ru.id,sev:ru.sev,area:ru.area,title:ru.title,ref:ru.ref,msg:f.msg,go:f.go||'',key:key,reviewed:ru.sev==='warn'&&!!(r.dismissed&&r.dismissed[key])});
+    });
+  });
+  return out;
+}
+function tally(f){
+  return {errors:f.filter(function(x){return x.sev==='error';}).length,
+          warnings:f.filter(function(x){return x.sev==='warn'&&!x.reviewed;}).length,
+          reviewed:f.filter(function(x){return x.reviewed;}).length,
+          info:f.filter(function(x){return x.sev==='info';}).length};
+}
+
+/* ── Remarks (form block SECTION23) ──────────────────────────────
+   Built from the record so a figure typed once appears the same way
+   in the tables, the cross-checks and the form. The preparer's own
+   text always comes first and is never rewritten. */
+function ansWord(a){ return a==='yes'?'YES':a==='no'?'NO':a==='unsure'?'NOT YET DETERMINED':'NOT ANSWERED'; }
+function joinParts(a){ return a.filter(function(x){return txt(x);}).join('; '); }
+function numbered(rows,fn){ return rows.map(function(x,i){return '('+(i+1)+') '+fn(x);}); }
+function tableLines(r,q){
+  const L=[];
+  if(q.n==='1'&&r.owners.length){
+    L.push('Foreign owners:'); L.push.apply(L,numbered(r.owners,function(o){
+      return joinParts([txt(o.name),txt(o.kind),txt(o.country)])+' – '+joinParts([txt(o.pctEquity)?pctTxt(o.pctEquity)+' equity':'',txt(o.pctVoting)?pctTxt(o.pctVoting)+' voting':'',o.indirect?'held indirectly':'',o.rights?'has board, veto or appointment rights':''])+'.';}));
+    countryGroups(r).filter(function(g){return g.n>1;}).forEach(function(g){ L.push('Aggregated, '+g.country+': '+round2(g.equity)+'% equity, '+round2(g.voting)+'% voting across '+g.n+' holders.'); });
+  }
+  if(q.n==='2'&&r.holdings.length){
+    L.push('Foreign interests owned:'); L.push.apply(L,numbered(r.holdings,function(h){
+      return joinParts([txt(h.name),txt(h.country),txt(h.address)])+' – '+joinParts([txt(h.pct)?pctTxt(h.pct)+' owned':'',txt(h.owner)?'owned by '+txt(h.owner):'',h.mgmtOwned?'owned by management: '+txt(h.mgmtDetail):'',
+        h.jv?'joint venture'+(txt(h.purpose)?' for '+txt(h.purpose):'')+(txt(h.controlling)?', controlling partner '+txt(h.controlling):''):'',h.jv&&h.techShare?'technology or IP sharing with a partner':''])+'.';}));
+  }
+  if(q.n==='3'&&r.mgmtForeign.length){
+    L.push('Foreign persons in governance or management:'); L.push.apply(L,numbered(r.mgmtForeign,function(p){
+      return joinParts([txt(p.name),txt(p.title)])+' – '+joinParts([txt(p.roles)?'roles: '+txt(p.roles):'',txt(p.citizenship)?'citizenship: '+txt(p.citizenship):'',txt(p.immigration)?'immigration status: '+txt(p.immigration):'',txt(p.status)?'clearance or exclusion: '+txt(p.status):'',txt(p.ties)?'ties: '+txt(p.ties):''])+'.';}));
+  }
+  if(q.n==='4'&&r.controls.length){
+    L.push('Foreign persons with binding authority or power:'); L.push.apply(L,numbered(r.controls,function(c){
+      return joinParts([txt(c.person),txt(c.title),txt(c.citizenship)])+' – '+joinParts([txt(c.authority)?'authorities: '+txt(c.authority):'',txt(c.basis)?'source: '+txt(c.basis):'',c.consent==='Alone'?'can act alone':c.consent?'acts only with consent of others'+(c.consentForeign?', including foreign persons':''):''])+'.';}));
+  }
+  if(q.n==='5'&&r.arrangements.length){
+    L.push('Foreign contracts, agreements and arrangements:'); L.push.apply(L,numbered(r.arrangements,function(a){
+      return joinParts([txt(a.party),txt(a.country),txt(a.address)])+' – '+joinParts([txt(a.nature),txt(a.pctIncome)?pctTxt(a.pctIncome)+' of gross income':'',txt(a.tech)?'involves: '+txt(a.tech):'',a.sensitive?'defense, nuclear, CUI or classified':'',a.exportCtl?'export-controlled':'',
+        a.usgSupplier?'supplier on U.S. Government contracts'+(txt(a.usgDetail)?': '+txt(a.usgDetail):''):'',a.substantial?'service substantially aids operations':''])+'.';}));
+  }
+  if(q.n==='6'){
+    if(r.debts.length){
+      L.push('Foreign indebtedness, liabilities and obligations:'); L.push.apply(L,numbered(r.debts,function(d){
+        return joinParts([txt(d.creditor),txt(d.country),txt(d.kind)])+' – '+joinParts([txt(d.amount)?'USD '+fmtNum(num(d.amount)):'',txt(d.collateral)?'collateral: '+txt(d.collateral):'',d.convertible?'convertible'+(txt(d.conversionPct)?' to '+pctTxt(d.conversionPct)+' ownership':''):'',d.inDefault?'in default':'',d.controlCovenant?'covenant allowing an outside party to assume operational control':''])+'.';}));
+      if(r.debts.every(function(d){return !isNaN(num(d.amount));})) L.push('Aggregate foreign debt: USD '+fmtNum(debtTotal(r))+'.');
+    }
+    const ys=r.financials.years.filter(function(y){return filled(y.fy)||filled(y.assets)||filled(y.liabilities);});
+    if(ys.length) L.push('Total assets and liabilities (USD): '+ys.map(function(y){return txt(y.fy)+' – assets '+(isNaN(num(y.assets))?txt(y.assets):fmtNum(num(y.assets)))+', liabilities '+(isNaN(num(y.liabilities))?txt(y.liabilities):fmtNum(num(y.liabilities)));}).join('; ')+'.');
+    if(r.financials.bankruptcy5y) L.push('Bankruptcy filed by any entity in the organization in the past 5 years: '+r.financials.bankruptcy5y+'.');
+  }
+  if(q.n==='7'){
+    const t=revenueTotal(r);
+    if(txt(r.revenue.fiscalYear)||!isNaN(t)) L.push(joinParts([txt(r.revenue.fiscalYear)?'Fiscal year: '+txt(r.revenue.fiscalYear):'',!isNaN(t)?'share of revenue and net income from foreign sources: '+round2(t)+'%':''])+'.');
+    if(r.revenue.sources.length){ L.push('Foreign sources:'); L.push.apply(L,numbered(r.revenue.sources,function(s){return joinParts([txt(s.name),txt(s.country),txt(s.address)])+' – '+joinParts([txt(s.pct)?pctTxt(s.pct)+' of total revenue':'',txt(s.nature)])+'.';})); }
+    if(!r.revenue.sources.some(function(s){return num(s.pct)>=5;})&&A(r,'7a')==='no') L.push('No single foreign source provided 5% or more.');
+  }
+  if(q.n==='8'&&r.individuals.length){
+    L.push('Management positions held with or for foreign persons:'); L.push.apply(L,numbered(r.individuals,function(i){
+      return joinParts([txt(i.name),txt(i.title)])+' ('+joinParts([txt(i.citizenship)?'citizenship '+txt(i.citizenship):'',txt(i.immigration)?'immigration status '+txt(i.immigration):'',txt(i.status)])+') – '+joinParts([txt(i.jobForeign)?txt(i.jobForeign):'',txt(i.foreignInterest)?'with '+txt(i.foreignInterest)+(txt(i.foreignAddress)?', '+txt(i.foreignAddress).replace(/\s*\n\s*/g,', '):''):'',txt(i.pctTime)?pctTxt(i.pctTime)+' of time':'',txt(i.visits)?txt(i.visits)+' visits a year':'',txt(i.relationship)?'relationship: '+txt(i.relationship):''])+'.';}));
+    L.push('A Statement of Full Disclosure of Foreign Affiliations is provided for each person.');
+  }
+  return L;
+}
+function questionRemarks(r,q){
+  const ans=q.keys.map(function(k){return A(r,k);});
+  const yes=ans.indexOf('yes')>=0, answered=ans.some(function(a){return a==='yes'||a==='no';});
+  const exp=txt(r.explain[q.n]), docs=docsFor(r,q.n);
+  if(!(yes||(q.any&&answered)||exp||docs.length)) return '';
+  const head='QUESTION '+q.n+' – '+(q.keys.length>1?q.keys.map(function(k){return '('+k.slice(-1)+') '+ansWord(A(r,k));}).join('; '):ansWord(ans[0]))+'.';
+  const lines=[head];
+  if(exp) lines.push(exp);
+  if(r.remarks.includeTables!==false&&(yes||q.any)) lines.push.apply(lines,tableLines(r,q));
+  if(docs.length) lines.push('Supporting documents: '+docs.map(function(d,i){return (i+1)+'. '+(txt(d.title)||'Unnamed document')+(validIso(d.date)?', dated '+d.date:'');}).join('; ')+'.');
+  return lines.join('\n');
+}
+function composeRemarks(r){
+  const parts=[]; const g=txt(r.remarks.general); if(g) parts.push(g);
+  if(r.remarks.includeGenerated===false) return parts.join('\n\n');
+  const s=r.submission;
+  if(s.reason==='material') parts.push('MATERIAL CHANGE'+(validIso(s.priorDate)?' since the SF 328 dated '+s.priorDate:'')+': '+(txt(s.changeExplanation)||'(not yet explained)'));
+  if(s.reason==='annual') parts.push('ANNUAL CERTIFICATION'+(validIso(s.priorDate)?' of the SF 328 dated '+s.priorDate:'')+(s.annualUnchanged?': previously submitted responses have not changed.':'.'));
+  if(s.reason==='renewal') parts.push('Submitted for renewal of a FOCI mitigation agreement'+(validIso(s.priorDate)?'; previous SF 328 dated '+s.priorDate:'')+'.');
+  if(s.reason==='excludedParent') parts.push('Submitted for a new excluded parent.');
+  if(s.consolidated){ const ents=s.covered.filter(function(e){return txt(e.name);});
+    parts.push('CONSOLIDATED SF 328 covering: '+(ents.length?ents.map(function(e){return txt(e.name)+(txt(e.cage)?' (CAGE '+txt(e.cage).toUpperCase()+')':'')+(e.relation?', '+e.relation.toLowerCase():'');}).join('; '):'(entities not listed)')+'.'); }
+  QUESTIONS.forEach(function(q){ const b=questionRemarks(r,q); if(b) parts.push(b); });
+  return parts.join('\n\n');
+}
+
+/* ── official export ─────────────────────────────────────────── */
+function statementFields(r,i){
+  return {name:txt(i.name),foreign:txt(i.foreignInterest),addressfor:txt(i.foreignAddress),business:txt(i.business),details:txt(i.details),
+    relationship:txt(i.relationship),percentage:pctTxt(i.pctTime),average:txt(i.visits),job:txt(i.jobForeign),summary:txt(i.dutiesUS),
+    nature:natureUS(r,i),registered:i.agent219==='Yes'?('Yes. '+txt(i.agent219Detail)).trim():(i.agent219==='No'?'No.':''),
+    signed:ymd(i.statementDate),legal:txt(r.org.legalName),cage:txt(r.org.cage).toUpperCase()};
+}
+/* A statement-only export fills pages 7-8 and leaves the certificate
+   blank: it is one person's statement, not a second certificate. */
+function buildXfaModel(r,opts){
+  opts=opts||{};
+  const m={answers:{},remarks:'',cert:{},statement:null};
+  if(!opts.statementFor){
+    ANSWER_KEYS.forEach(function(k){ const a=A(r,k); m.answers[XFA_KEY[k]]=(a==='yes'||a==='no')?a:''; });
+    m.remarks=composeRemarks(r);
+    m.cert={witnessDate:ymd(r.cert.witnessDate),dateCertified:ymd(r.cert.dateCertified),contractorName:txt(r.org.legalName),
+      nameTitle:[txt(r.cert.repName),txt(r.cert.repTitle)].filter(Boolean).join(', '),address:txt(r.cert.address)||txt(r.org.address)};
+  }
+  let ind=null;
+  if(opts.statementFor) ind=r.individuals.find(function(i){return i.id===opts.statementFor;})||null;
+  else if(isYes(r,'8')&&r.individuals.length) ind=r.individuals[0];
+  if(ind) m.statement=statementFields(r,ind);
+  return m;
+}
+function b64ToBytes(b64){ const bin=atob(b64); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+async function buildOfficialPdf(r,opts){
+  const xml=SF328XFA.buildXfaDatasets(buildXfaModel(r,opts));
+  return await SF328XFA.injectXfaDatasets(PDFLib,b64ToBytes(SF328_XFA_B64),xml);
+}
+function safeName(s,max){ return txt(s).replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,max||40); }
+function exportName(r,opts){
+  const d=todayIso().replace(/-/g,'');
+  if(opts&&opts.statementFor){ const i=r.individuals.find(function(x){return x.id===opts.statementFor;})||{};
+    return ['SF328_Statement',safeName(i.name,30)||'Person',safeName(r.org.legalName,30),d].filter(Boolean).join('_'); }
+  return ['SF328',safeName(r.org.legalName,40)||'Draft',safeName(r.org.cage,5).toUpperCase(),d].filter(Boolean).join('_');
+}
+async function exportOfficial(opts){
+  opts=opts||{};
+  const r=CUR; if(!r) return null;
+  await flushSave();
+  const t=tally(validate(r));
+  const draft=t.errors>0;
+  if(draft&&!opts.silent){
+    const ok=await window.uiConfirm(plural(t.errors,'error')+' still open.\n\nExport anyway? The filename will be marked DRAFT. (The official form has no draft watermark the tool can switch on.)',{ok:'Export as draft',cancel:'Go back'});
+    if(!ok) return null;
+  }
+  const bytes=await buildOfficialPdf(r,opts);
+  const name=exportName(r,opts)+(draft?'_DRAFT':'')+'.pdf';
+  const hash=await sha256Hex(bytes);
+  addAudit(r,opts.statementFor?'Exported Statement of Full Disclosure':'Exported official SF 328',name+' · SHA-256 '+hash);
+  await saveNow();
+  downloadBytes(bytes,name,'application/pdf');
+  toast('Saved '+name);
+  return {bytes:bytes,name:name,hash:hash,draft:draft};
+}
+function downloadBytes(bytes,name,type){
+  window.__lastDownload={name:name,bytes:bytes,type:type};
+  if(typeof URL==='undefined'||typeof URL.createObjectURL!=='function') return;
+  const blob=new Blob([bytes],{type:type}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); },1500);
+}
+
+/* ── SHA-256 ────────────────────────────────────────────────────
+   Web Crypto first. The fallback exists because a browser can refuse
+   crypto.subtle to a page it does not consider a secure context, and
+   a backup that cannot be checked should not be accepted on trust.
+   Round constants are derived, not typed, so there is no table to
+   mistype; the regression suite compares both paths with Node. */
+function hexOf(u8){ let s=''; for(let i=0;i<u8.length;i++) s+=(u8[i]<16?'0':'')+u8[i].toString(16); return s; }
+function sha256Js(bytes){
+  const K=[],H=[]; let n=2,c=0;
+  function frac(x){ return ((x-Math.floor(x))*4294967296)>>>0; }
+  while(c<64){ let p=true; for(let d=2;d*d<=n;d++) if(n%d===0){p=false;break;} if(p){ if(c<8) H[c]=frac(Math.sqrt(n)); K[c]=frac(Math.cbrt(n)); c++; } n++; }
+  const l=bytes.length, bl=((l+9+63)>>6)<<6, m=new Uint8Array(bl); m.set(bytes); m[l]=0x80;
+  const bits=l*8, dv=new DataView(m.buffer); dv.setUint32(bl-8,Math.floor(bits/4294967296)); dv.setUint32(bl-4,bits>>>0);
+  const w=new Uint32Array(64); const h=H.slice();
+  function ror(x,k){ return (x>>>k)|(x<<(32-k)); }
+  for(let o=0;o<bl;o+=64){
+    for(let i=0;i<16;i++) w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){ const s0=ror(w[i-15],7)^ror(w[i-15],18)^(w[i-15]>>>3), s1=ror(w[i-2],17)^ror(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0; }
+    let a=h[0],b=h[1],cc=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(let i=0;i<64;i++){
+      const S1=ror(e,6)^ror(e,11)^ror(e,25), ch=(e&f)^(~e&g), t1=(hh+S1+ch+K[i]+w[i])>>>0;
+      const S0=ror(a,2)^ror(a,13)^ror(a,22), mj=(a&b)^(a&cc)^(b&cc), t2=(S0+mj)>>>0;
+      hh=g; g=f; f=e; e=(d+t1)>>>0; d=cc; cc=b; b=a; a=(t1+t2)>>>0;
+    }
+    h[0]=(h[0]+a)>>>0; h[1]=(h[1]+b)>>>0; h[2]=(h[2]+cc)>>>0; h[3]=(h[3]+d)>>>0; h[4]=(h[4]+e)>>>0; h[5]=(h[5]+f)>>>0; h[6]=(h[6]+g)>>>0; h[7]=(h[7]+hh)>>>0;
+  }
+  const out=new Uint8Array(32), ov=new DataView(out.buffer); for(let i=0;i<8;i++) ov.setUint32(i*4,h[i]); return hexOf(out);
+}
+async function sha256Hex(data){
+  const bytes=(typeof data==='string')?new TextEncoder().encode(data):data;
+  try{ if(window.crypto&&window.crypto.subtle&&window.crypto.subtle.digest){ const d=await window.crypto.subtle.digest('SHA-256',bytes); return hexOf(new Uint8Array(d)); } }catch(e){}
+  return sha256Js(bytes);
+}
+
+/* ── storage: IndexedDB in this browser, nothing else ───────────── */
+const DB={db:null,ready:null,ls:false};
+function dbOpen(){
+  if(DB.ready) return DB.ready;
+  DB.ready=new Promise(function(res){
+    try{
+      if(typeof indexedDB==='undefined'){ DB.ls=true; return res(); }
+      const rq=indexedDB.open(DB_NAME,1);
+      rq.onupgradeneeded=function(){ rq.result.createObjectStore(DB_STORE,{keyPath:'id'}); };
+      rq.onsuccess=function(){ DB.db=rq.result; res(); };
+      rq.onerror=function(){ DB.ls=true; res(); };
+    }catch(e){ DB.ls=true; res(); }
+  });
+  return DB.ready;
+}
+function lsRead(){ try{ const o=JSON.parse(localStorage.getItem(LS_RECORDS)||'{}'); return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+function idbReq(mode,fn){
+  return new Promise(function(res,rej){
+    const tx=DB.db.transaction(DB_STORE,mode); const st=tx.objectStore(DB_STORE); let out;
+    const rq=fn(st); if(rq) rq.onsuccess=function(){ out=rq.result; };
+    tx.oncomplete=function(){ res(out); }; tx.onerror=function(){ rej(tx.error); }; tx.onabort=function(){ rej(tx.error||new Error('transaction aborted')); };
+  });
+}
+async function storeAll(){ await dbOpen(); if(DB.ls){ const o=lsRead(); return Object.keys(o).map(function(k){return normalizeRecord(o[k]);}); }
+  const a=await idbReq('readonly',function(st){return st.getAll();}); return (a||[]).map(normalizeRecord); }
+async function storeGet(id){ await dbOpen(); if(DB.ls){ const o=lsRead(); return o[id]?normalizeRecord(o[id]):null; }
+  const r=await idbReq('readonly',function(st){return st.get(id);}); return r?normalizeRecord(r):null; }
+async function storePut(r){ await dbOpen(); const c=clone(r); if(DB.ls){ const o=lsRead(); o[c.id]=c; localStorage.setItem(LS_RECORDS,JSON.stringify(o)); return; }
+  await idbReq('readwrite',function(st){return st.put(c);}); }
+async function storeDel(id){ await dbOpen(); if(DB.ls){ const o=lsRead(); delete o[id]; localStorage.setItem(LS_RECORDS,JSON.stringify(o)); return; }
+  await idbReq('readwrite',function(st){return st.delete(id);}); }
+
+let CUR=null, SAVE_T=null, SAVE_P=Promise.resolve();
+function touch(){ if(!CUR) return; CUR.updated=nowIso(); if(SAVE_T) clearTimeout(SAVE_T); SAVE_T=setTimeout(function(){ SAVE_T=null; saveNow(); },350); }
+function saveNow(){ if(!CUR) return SAVE_P; const snap=clone(CUR); SAVE_P=SAVE_P.then(function(){ return storePut(snap); }).catch(function(e){ toast('Could not save: '+e.message); }); return SAVE_P; }
+async function flushSave(){ if(SAVE_T){ clearTimeout(SAVE_T); SAVE_T=null; await saveNow(); } else await SAVE_P; }
+function addAudit(r,action,detail){ r.audit.push({ts:nowIso(),action:action,detail:detail||''}); r.updated=nowIso(); }
+
+/* ── settings ────────────────────────────────────────────────── */
+function settingsGet(){ try{ const s=JSON.parse(localStorage.getItem(LS_SETTINGS)||'{}'); return {theme:s.theme==='dark'?'dark':'light',layout:s.layout==='onepage'?'onepage':'steps'}; }catch(e){ return {theme:'light',layout:'steps'}; } }
+function settingsSet(k,v){ const s=settingsGet(); s[k]=v; try{ localStorage.setItem(LS_SETTINGS,JSON.stringify(s)); }catch(e){} applySettings(); }
+function applySettings(){ const s=settingsGet(); document.documentElement.setAttribute('data-theme',s.theme); document.body.classList.toggle('one-page',s.layout==='onepage'); }
+
+/* ── dialogs ─────────────────────────────────────────────────────
+   Native confirm() cannot be styled, blocks the page, and cannot
+   offer named buttons. These return promises and are replaceable
+   by the test harness. Message text is set with textContent, so a
+   name typed into the form can never become markup here. */
+function modal(build){
+  return new Promise(function(res){
+    const back=document.createElement('div'); back.className='modal-back';
+    const box=document.createElement('div'); box.className='modal'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
+    back.appendChild(box); document.body.appendChild(back);
+    function done(v){ back.remove(); document.removeEventListener('keydown',onKey,true); res(v); }
+    function onKey(e){ if(e.key==='Escape'){ e.preventDefault(); done(null); } }
+    document.addEventListener('keydown',onKey,true);
+    build(box,done);
+  });
+}
+window.uiConfirm=function(message,o){ o=o||{};
+  return modal(function(box,done){
+    const b=document.createElement('div'); b.className='modal-body'; b.textContent=message; box.appendChild(b);
+    const acts=document.createElement('div'); acts.className='modal-actions';
+    const c=document.createElement('button'); c.className='btn'; c.type='button'; c.textContent=o.cancel||'Cancel'; c.onclick=function(){done(false);};
+    const k=document.createElement('button'); k.className='btn primary'; k.type='button'; k.textContent=o.ok||'OK'; k.onclick=function(){done(true);};
+    acts.appendChild(c); acts.appendChild(k); box.appendChild(acts); k.focus();
+  }).then(function(v){ return v===true; }); };
+window.uiPrompt=function(message,o){ o=o||{};
+  return modal(function(box,done){
+    const b=document.createElement('div'); b.className='modal-body'; b.textContent=message; box.appendChild(b);
+    let input;
+    if(o.choices){ input=document.createElement('select'); o.choices.forEach(function(c){ const op=document.createElement('option'); op.value=c[0]; op.textContent=c[1]; input.appendChild(op); }); }
+    else { input=document.createElement(o.multiline?'textarea':'input'); if(!o.multiline) input.type=o.type||'text'; }
+    if(o.value!=null) input.value=o.value; box.appendChild(input);
+    const acts=document.createElement('div'); acts.className='modal-actions';
+    const c=document.createElement('button'); c.className='btn'; c.type='button'; c.textContent=o.cancel||'Cancel'; c.onclick=function(){done(null);};
+    const k=document.createElement('button'); k.className='btn primary'; k.type='button'; k.textContent=o.ok||'OK';
+    k.onclick=function(){ if(o.required&&!txt(input.value)){ input.focus(); return; } done(input.value); };
+    acts.appendChild(c); acts.appendChild(k); box.appendChild(acts); input.focus();
+  }); };
+let TOAST_T=null;
+function toast(m){ const t=document.getElementById('toast'); if(!t) return; t.textContent=m; t.classList.add('show'); if(TOAST_T) clearTimeout(TOAST_T); TOAST_T=setTimeout(function(){t.classList.remove('show');},2600); }
+
+/* ── views ───────────────────────────────────────────────────── */
+function showView(id){ ['dashView','formView','settingsView'].forEach(function(v){ document.getElementById(v).classList.toggle('hidden',v!==id); }); if(window.scrollTo) try{ window.scrollTo(0,0); }catch(e){} }
+async function showDashboard(){ await flushSave(); CUR=null; showView('dashView'); await renderDashboard(); }
+
+function statusChip(r){
+  if(r.status==='submitted') return '<span class="chip ok">Submitted'+(validIso(r.submittedDate)?' '+esc(r.submittedDate):'')+'</span>';
+  if(r.status==='signed') return '<span class="chip info">Signed</span>';
+  if(r.status==='superseded') return '<span class="chip">Superseded</span>';
+  return '<span class="chip">Draft</span>';
+}
+function countChips(t){
+  return (t.errors?'<span class="chip err">'+plural(t.errors,'error')+'</span> ':'<span class="chip ok">No errors</span> ')
+    +(t.warnings?'<span class="chip warn">'+plural(t.warnings,'warning')+'</span> ':'')
+    +(t.reviewed?'<span class="chip">'+t.reviewed+' reviewed</span>':'');
+}
+/* Annual certification is due a year after the last one went in, unless
+   a later submission has already been started from it. */
+function annualDue(r,all){
+  if(r.status!=='submitted') return null;
+  const base=validIso(r.submittedDate)?r.submittedDate:(validIso(r.cert.dateCertified)?r.cert.dateCertified:'');
+  if(!base) return null;
+  if(all.some(function(x){return x.parentId===r.id;})) return null;
+  const due=addYears(base,1), today=todayIso();
+  if(today<addDays(due,-45)) return null;
+  return {due:due,overdue:today>due};
+}
+async function renderDashboard(){
+  const all=await storeAll();
+  all.sort(function(a,b){ return String(b.updated).localeCompare(String(a.updated)); });
+  const q=normName(document.getElementById('dashSearch').value);
+  const box=document.getElementById('dashCards');
+  const rows=all.filter(function(r){ if(!q) return true; return normName([r.org.legalName,r.org.cage,r.status,reasonLabel(r.submission.reason)].join(' ')).indexOf(q)>=0; });
+  if(!all.length){ box.innerHTML='<div class="card empty">No SF 328 records yet. Start one with <b>+ New SF 328</b>.<br><span class="small">Records are stored only in this browser. Use <b>Full backup</b> to keep a copy.</span></div>'; return; }
+  if(!rows.length){ box.innerHTML='<div class="card empty">Nothing matches that search.</div>'; return; }
+  box.innerHTML=rows.map(function(r){
+    const t=tally(validate(r)); const due=annualDue(r,all);
+    return '<div class="dcard" data-id="'+esc(r.id)+'">'
+      +'<h3>'+esc(txt(r.org.legalName)||'(untitled SF 328)')+'</h3>'
+      +'<div class="meta">'+statusChip(r)+(txt(r.org.cage)?'<span>CAGE '+esc(txt(r.org.cage).toUpperCase())+'</span>':'')+'<span>'+esc(reasonLabel(r.submission.reason))+'</span>'
+      +(r.submission.consolidated?'<span class="chip info">Consolidated</span>':'')+'</div>'
+      +'<div class="meta">'+countChips(t)+'</div>'
+      +(due?'<div class="meta"><span class="chip '+(due.overdue?'err':'warn')+'">Annual certification '+(due.overdue?'overdue since ':'due ')+esc(due.due)+'</span></div>':'')
+      +'<div class="meta">Updated '+esc(String(r.updated).slice(0,10))+'</div>'
+      +'<div class="acts"><button class="btn primary small" type="button" data-act="open">Open</button>'
+      +'<button class="btn small" type="button" data-act="next">Start next submission</button>'
+      +'<button class="btn small" type="button" data-act="backup1">Back up</button>'
+      +'<button class="btn small danger" type="button" data-act="del">Delete</button></div></div>';
+  }).join('');
+}
+async function newRecord(){ const r=blankRecord(); await storePut(r); await openRecord(r.id); return r.id; }
+async function openRecord(id){
+  await flushSave();
+  const r=await storeGet(id); if(!r){ toast('That record no longer exists.'); return null; }
+  CUR=r; STEP='org'; showView('formView'); renderForm(); return r;
+}
+async function deleteRecord(id){
+  const r=await storeGet(id); if(!r) return false;
+  const ok=await window.uiConfirm('Delete “'+(txt(r.org.legalName)||'untitled SF 328')+'”?\n\nIt is removed from this browser and cannot be recovered unless you have a backup.',{ok:'Delete',cancel:'Keep it'});
+  if(!ok) return false;
+  await storeDel(id); await renderDashboard(); toast('Deleted.'); return true;
+}
+/* The next submission starts from the last one's facts, because a
+   material change or annual certification is about what changed. The
+   things that happened — signing, witnessing, submitting, the audit
+   trail — belong to the earlier form and are not copied. */
+async function startNext(id,reason){
+  await flushSave();
+  const src=await storeGet(id); if(!src) return null;
+  if(!reason){ reason=await window.uiPrompt('Why is the next SF 328 being prepared?',{choices:REASONS.filter(function(x){return x[0]&&x[0]!=='initial';}),ok:'Start'}); if(!reason) return null; }
+  const r=normalizeRecord(clone(src));
+  const t=nowIso();
+  r.id=uid('sf'); r.created=t; r.updated=t; r.status='draft'; r.submittedDate=''; r.parentId=src.id;
+  r.submission.reason=reason; r.submission.changeExplanation=''; r.submission.annualUnchanged=false;
+  r.submission.priorDate=validIso(src.cert.dateCertified)?src.cert.dateCertified:(validIso(src.submittedDate)?src.submittedDate:'');
+  r.cert.dateCertified=''; r.cert.witnessDate=''; r.cert.witnessName=''; r.cert.govRepName=''; r.cert.authority=false;
+  r.individuals.forEach(function(i){ i.statementDate=''; });
+  r.dismissed={};
+  r.audit=[{ts:t,action:'Created',detail:'Next submission ('+reasonLabel(reason)+') from “'+(txt(src.org.legalName)||'untitled')+'” '+src.id}];
+  await storePut(r); await openRecord(r.id); return r.id;
+}
+
+/* ── backups ─────────────────────────────────────────────────────
+   A backup carries a SHA-256 of its records. A file changed after it
+   was made is refused before anything is shown, let alone imported. */
+const BACKUP_FORMAT='sf328-interactive-backup';
+async function makeBackup(records){
+  const body=JSON.stringify(records);
+  return JSON.stringify({format:BACKUP_FORMAT,formatVersion:1,release:RELEASE_VERSION,created:nowIso(),count:records.length,sha256:await sha256Hex(body),records:records},null,1);
+}
+async function readBackup(text){
+  let p; try{ p=JSON.parse(text); }catch(e){ throw new Error('This is not a backup file (it is not JSON).'); }
+  if(!p||p.format!==BACKUP_FORMAT) throw new Error('This is not an SF328 Interactive backup.');
+  if(!Array.isArray(p.records)) throw new Error('The backup has no records.');
+  if(p.count!==p.records.length) throw new Error('The backup says it holds '+p.count+' records but holds '+p.records.length+'.');
+  if(await sha256Hex(JSON.stringify(p.records))!==p.sha256) throw new Error('The backup failed its integrity check: it has been changed since it was made.');
+  return p;
+}
+async function backupAll(){ await flushSave(); const all=await storeAll(); const text=await makeBackup(all);
+  downloadBytes(new TextEncoder().encode(text),'SF328_Interactive_backup_'+todayIso().replace(/-/g,'')+'.json','application/json'); toast('Backed up '+plural(all.length,'record')+'.'); return text; }
+async function backupOne(id){ await flushSave(); const r=await storeGet(id); if(!r) return null; const text=await makeBackup([r]);
+  downloadBytes(new TextEncoder().encode(text),'SF328_'+(safeName(r.org.legalName,40)||'record')+'_backup_'+todayIso().replace(/-/g,'')+'.json','application/json'); return text; }
+async function importBackupText(text){
+  let p; try{ p=await readBackup(text); }catch(e){ await window.uiConfirm(e.message,{ok:'OK',cancel:'Close'}); return {refused:e.message}; }
+  const mine=await storeAll(); const byId={}; mine.forEach(function(r){byId[r.id]=r;});
+  const plan=p.records.map(normalizeRecord).map(function(r){ const have=byId[r.id];
+    return {r:r,act:!have?'add':(String(r.updated)>String(have.updated)?'replace':'skip')}; });
+  const n={add:0,replace:0,skip:0}; plan.forEach(function(x){n[x.act]++;});
+  const ok=await window.uiConfirm('Backup from '+String(p.created).slice(0,10)+' (release '+p.release+'), integrity check passed.\n\n'
+    +n.add+' new record(s) will be added.\n'+n.replace+' record(s) are newer than yours and will replace them.\n'+n.skip+' record(s) are the same age or older than yours and will be left alone.',{ok:'Import',cancel:'Cancel'});
+  if(!ok) return {cancelled:true};
+  for(const x of plan){ if(x.act==='skip') continue; addAudit(x.r,'Imported from backup',String(p.created).slice(0,10)+' · '+x.act); await storePut(x.r); }
+  await renderDashboard(); toast('Imported '+(n.add+n.replace)+' record(s).');
+  return n;
+}
+
+/* ── form rendering ──────────────────────────────────────────── */
+const STEPS=[
+ {id:'org',label:'Organization'},
+ {id:'own',label:'Ownership and control',qs:['1','2','3','4']},
+ {id:'money',label:'Arrangements, debt, revenue',qs:['5','6','7']},
+ {id:'people',label:'Positions and other factors',qs:['8','9']},
+ {id:'remarks',label:'Remarks'},
+ {id:'cert',label:'Certification'},
+ {id:'review',label:'Review and export'}];
+let STEP='org';
+function fid(path){ return 'f-'+path.replace(/\./g,'-'); }
+function showAttr(o){ return o&&o.show?' data-show="'+esc(o.show)+'"':''; }
+function field(path,label,type,o){
+  o=o||{}; const id=fid(path); const v=getPath(CUR,path);
+  const lab='<label for="'+id+'">'+esc(label)+(o.req?' <span class="req" aria-hidden="true">*</span>':'')+'</label>'+(o.hint?'<div class="hint">'+esc(o.hint)+'</div>':'');
+  let input;
+  if(type==='cb') return '<label class="cbf"'+showAttr(o)+'><input type="checkbox" id="'+id+'" data-path="'+esc(path)+'"'+(v===true?' checked':'')+'> '+esc(label)+'</label>';
+  if(type==='ta') input='<textarea id="'+id+'" data-path="'+esc(path)+'" rows="'+(o.rows||3)+'">'+esc(v==null?'':v)+'</textarea>';
+  else if(type==='select') input='<select id="'+id+'" data-path="'+esc(path)+'">'+o.options.map(function(op){ const val=Array.isArray(op)?op[0]:op, lb=Array.isArray(op)?op[1]:(op||'— choose —'); return '<option value="'+esc(val)+'"'+(String(v||'')===val?' selected':'')+'>'+esc(lb)+'</option>'; }).join('')+'</select>';
+  else input='<input type="'+(type==='date'?'date':'text')+'" id="'+id+'" data-path="'+esc(path)+'" value="'+esc(v==null?'':v)+'"'+(type==='num'?' inputmode="decimal"':'')+(o.placeholder?' placeholder="'+esc(o.placeholder)+'"':'')+'>';
+  return '<div class="field'+(o.cls?' '+o.cls:'')+'"'+showAttr(o)+'>'+lab+input+'</div>';
+}
+function isStructural(listKey,k){ const fs=listKey==='individuals'?INDIV_FIELDS:LISTS[listKey].fields; return fs.some(function(f){return f.showIf&&f.showIf.split('=')[0]===k;}); }
+function rowField(listKey,row,f){
+  const id='l-'+row.id+'-'+f.k, v=row[f.k], data=' data-list="'+esc(listKey)+'" data-row="'+esc(row.id)+'" data-field="'+esc(f.k)+'"';
+  if(f.showIf){ const p=f.showIf.split('='); const cur=row[p[0]]; if(p.length>1?String(cur||'')!==p[1]:cur!==true) return ''; }
+  const structural=isStructural(listKey,f.k)?' data-structural="1"':'';
+  if(f.t==='cb') return '<label class="cbf"><input type="checkbox" id="'+id+'"'+data+structural+(v===true?' checked':'')+'> '+esc(f.l)+'</label>';
+  let input;
+  if(f.t==='select') input='<select id="'+id+'"'+data+structural+'>'+f.o.map(function(op){return '<option value="'+esc(op)+'"'+(String(v||'')===op?' selected':'')+'>'+esc(op||'— choose —')+'</option>';}).join('')+'</select>';
+  else if(f.t==='ta') input='<textarea id="'+id+'"'+data+' rows="2">'+esc(v==null?'':v)+'</textarea>';
+  else input='<input type="'+(f.t==='date'?'date':'text')+'" id="'+id+'"'+data+' value="'+esc(v==null?'':v)+'"'+(f.t==='num'?' inputmode="decimal"':'')+'>';
+  return '<div class="field"><label for="'+id+'">'+esc(f.l)+'</label>'+input+'</div>';
+}
+function listHtml(key){
+  const spec=LISTS[key], rows=getList(CUR,key);
+  return '<div class="sect list" id="list-'+key+'"><span class="flabel">'+esc(spec.title)+'</span>'+(spec.hint?'<div class="hint">'+esc(spec.hint)+'</div>':'')
+    +'<div class="rows">'+rows.map(function(row){
+      return '<div class="row" id="row-'+esc(row.id)+'">'+spec.fields.map(function(f){return rowField(key,row,f);}).join('')
+        +(spec.fixed?'':'<button class="btn small danger rm" type="button" data-act="rmrow" data-list="'+esc(key)+'" data-row="'+esc(row.id)+'" title="Remove this row" aria-label="Remove this row">✕</button>')+'</div>';
+    }).join('')+'</div>'
+    +(spec.fixed?'':'<button class="btn small" type="button" data-act="addrow" data-list="'+esc(key)+'">+ '+esc(spec.add)+'</button>')+'</div>';
+}
+function docsHtml(q){
+  const docs=docsFor(CUR,q.n);
+  return '<div class="sect list" id="docs-'+q.n+'"><span class="flabel">Supporting documents for Question '+q.n+'</span>'
+    +'<div class="hint">Name and date each document, and tick what it supports. The list prints in Remarks.</div>'
+    +docs.map(function(d){
+      return '<div class="row wide" id="row-'+esc(d.id)+'">'
+        +'<div class="field"><label for="d-'+esc(d.id)+'-t">Document name</label><input type="text" id="d-'+esc(d.id)+'-t" data-list="docs" data-row="'+esc(d.id)+'" data-field="title" value="'+esc(d.title||'')+'"></div>'
+        +'<div class="field"><label for="d-'+esc(d.id)+'-d">Document date</label><input type="date" id="d-'+esc(d.id)+'-d" data-list="docs" data-row="'+esc(d.id)+'" data-field="date" value="'+esc(d.date||'')+'"></div>'
+        +'<div class="doccov"><span class="muted">Supports:</span>'+q.items.map(function(it){
+          return '<label title="'+esc(it.text)+'"><input type="checkbox" data-doccover="'+esc(d.id)+'" value="'+esc(it.id)+'"'+((d.covers||[]).indexOf(it.id)>=0?' checked':'')+'> '+esc(it.id.replace('-','(')+') '+it.short)+'</label>'; }).join('')+'</div>'
+        +'<button class="btn small danger rm" type="button" data-act="rmdoc" data-row="'+esc(d.id)+'" aria-label="Remove this document">✕</button></div>';
+    }).join('')
+    +'<button class="btn small" type="button" data-act="adddoc" data-q="'+q.n+'">+ Add supporting document</button></div>';
+}
+function itemsHtml(q){
+  return q.items.map(function(it){
+    const applies=itemApplies(CUR,q,it), cov=applies?itemCoverage(CUR,q,it):null;
+    let sub;
+    if(!applies) sub=it.cond&&qYes(CUR,q)?'Applies '+COND_TEXT[it.cond]+'.':(it.whenKey?'Applies if '+it.whenKey+' is Yes.':(it.when==='any'?'Applies once the question is answered.':'Applies if the answer is Yes.'));
+    else if(cov&&cov.how==='docs') sub='Covered by '+cov.docs.map(function(d){return '“'+(txt(d.title)||'Unnamed document')+'”';}).join(', ')+'.';
+    else if(cov&&cov.how==='table') sub='Covered by the table above, which prints in Remarks.';
+    else sub='';
+    const manual=applies&&(!cov||cov.how==='manual')?'<label><input type="checkbox" data-path="addressed.'+it.id+'"'+(CUR.addressed[it.id]===true?' checked':'')+'> Addressed in Remarks or an attachment</label>':'';
+    return '<div class="item '+(!applies?'na':(cov?'ok':'todo'))+'" id="item-'+it.id+'"><span class="mk">'+(!applies?'–':(cov?'✓':'○'))+'</span><div><div>'+esc(it.id.replace('-','(')+') ')+esc(it.text)+(it.strict?'<span class="badge-any">ANY RESPONSE</span>':'')+'</div>'
+      +((sub||manual)?'<div class="isub">'+esc(sub)+(sub&&manual?' ':'')+manual+'</div>':'')+'</div></div>';
+  }).join('');
+}
+function answerHtml(k,label){
+  const v=A(CUR,k);
+  return '<div class="ans" role="radiogroup" aria-label="'+esc(label)+'">'+[['yes','Yes'],['no','No'],['unsure','Not sure']].map(function(o){
+    return '<label><input type="radio" name="ans-'+k+'" id="f-answers-'+k+'-'+o[0]+'" data-path="answers.'+k+'" value="'+o[0]+'"'+(v===o[0]?' checked':'')+'> '+o[1]+'</label>'; }).join('')+'</div>';
+}
+function questionHtml(q){
+  let h='<div class="card qcard" id="q-'+q.n+'" data-q="'+q.n+'"><div class="qhead"><span class="qnum">'+q.n+'</span><div><div class="qtext">'
+    +esc(q.lead||q.text)+(q.any?'<span class="badge-any">ANY RESPONSE</span>':'')+'</div></div></div>';
+  if(q.keys.length>1) q.keys.forEach(function(k){ h+='<div class="qsub qtext">'+esc(q.sub[k])+'</div>'+answerHtml(k,'Question '+k); });
+  else h+=answerHtml(q.keys[0],'Question '+q.n);
+  h+='<div class="qhelp">'+esc(q.help)+(q.note?' <b>Note:</b> '+esc(q.note):'')+'</div><div class="qbody">';
+  if(q.n==='6') h+='<div class="sect"><div class="grid2">'+field('financials.bankruptcy5y','Any entity in the organization filed bankruptcy in the past 5 years?','select',{options:[['','— choose —'],['No','No'],['Yes','Yes']]})+'</div>'
+    +field('financials.fewerYears','The organization has existed for fewer than 3 fiscal years','cb')+'</div>'+listHtml('finYears');
+  if(q.n==='7') h+='<div class="sect grid2">'+field('revenue.fiscalYear','Fiscal year the figures cover','text',{placeholder:'e.g. FY2025'})
+    +field('revenue.totalForeignPct','Overall share of revenue and net income from foreign sources (%)','num',{hint:'Required whatever the answer; enter 0 if none.'})+'</div>';
+  (q.lists||[]).forEach(function(l){ h+=listHtml(l); });
+  if(q.n==='8') h+=individualsHtml();
+  h+='<div class="sect">'+field('explain.'+q.n,'Explanation for Question '+q.n+' (prints in Remarks)','ta',{rows:3})+'</div>';
+  h+='<div class="sect"><span class="flabel">What the instructions ask you to provide</span><div class="items" id="items-'+q.n+'">'+itemsHtml(q)+'</div></div>';
+  h+=docsHtml(q)+'</div></div>';
+  return h;
+}
+function individualsHtml(){
+  return '<div class="sect list" id="list-individuals"><span class="flabel">Statement of Full Disclosure of Foreign Affiliations — one per person</span>'
+    +'<div class="hint">The statement boxes on the form are a fixed size. Keep answers short and put anything longer in Remarks or on a continuation sheet.</div>'
+    +CUR.individuals.map(function(i,ix){
+      return '<div class="row wide" id="row-'+esc(i.id)+'"><div class="rowhead">Person '+(ix+1)+(ix===0?' <span class="chip info">goes into the official export</span>':'')
+        +'<span class="sp"></span><button class="btn small" type="button" data-act="stmt" data-row="'+esc(i.id)+'">Export this statement</button></div>'
+        +INDIV_FIELDS.map(function(f){return rowField('individuals',i,f);}).join('')
+        +'<button class="btn small danger rm" type="button" data-act="rmrow" data-list="individuals" data-row="'+esc(i.id)+'" aria-label="Remove this person">✕</button></div>';
+    }).join('')+'<button class="btn small" type="button" data-act="addrow" data-list="individuals">+ Add person</button></div>';
+}
+function stepOrgHtml(){
+  return '<div class="card"><h2>Organization</h2><div class="grid2">'
+    +field('org.legalName','Legal name','text',{req:true})+field('org.cage','CAGE code','text')
+    +field('org.orgType','Organization type','select',{options:ORG_TYPES})+field('org.publiclyTraded','Publicly traded?','select',{options:[['','— choose —'],['No','No'],['Yes','Yes']]})
+    +field('org.fyEnd','Fiscal year ends','text',{placeholder:'e.g. 31 December'})+field('org.csa','Cognizant Security Agency or Office','text')+'</div>'
+    +field('org.address','Address (prints in the certification block)','ta',{req:true,rows:2})
+    +field('org.natureOfBusiness','Nature of the organization’s products or services','ta',{rows:2,hint:'Used on each Statement of Full Disclosure (page 8).'})+'</div>'
+    +'<div class="card"><h2>This submission</h2><div class="grid2">'
+    +field('submission.reason','Why this SF 328 is being submitted','select',{options:REASONS,req:true})
+    +field('submission.priorDate','Date of the previous SF 328','date',{show:'submission.reason:material|annual|renewal'})+'</div>'
+    +field('submission.changeExplanation','What changed since the last submission (complete explanation)','ta',{rows:4,show:'submission.reason:material'})
+    +field('submission.annualUnchanged','Previously submitted responses have not changed','cb',{show:'submission.reason:annual'})
+    +field('submission.consolidated','This is a consolidated SF 328 covering subsidiaries, branches or divisions','cb')
+    +'<div data-show="submission.consolidated:true">'+listHtml('covered')+'</div>'
+    +'<p class="small muted">When an SF 328 is due: every sponsorship for a new or higher facility clearance; a material change in foreign ownership, control or influence; a new excluded parent; a FOCI mitigation agreement renewal; and the annual certification Rev. 7/2026 requires, following your CSA’s guidance.</p></div>';
+}
+function stepQuestionsHtml(st){ return st.qs.map(function(n){return questionHtml(questionOf(n));}).join(''); }
+function stepRemarksHtml(){
+  return '<div class="card"><h2>Remarks</h2><p class="small muted">The form has one Remarks block. Your text comes first; below it the tool can add a statement for every Yes and every “any response” question, built from the tables, explanations and documents. Remarks is the one box on the form that grows: Acrobat adds pages as needed.</p>'
+    +field('remarks.general','Your remarks (printed first)','ta',{rows:4})
+    +field('remarks.includeGenerated','Add the question-by-question statements','cb')
+    +field('remarks.includeTables','Include the table details in those statements','cb')
+    +'<div class="flabel">What will print in Remarks <span id="remarksCount" class="muted"></span></div><pre class="remarks" id="remarksPreview"></pre></div>';
+}
+function stepCertHtml(){
+  return '<div class="card"><h2>Certification</h2><p class="small muted">Signed by someone with authority to bind the organization, typically the senior management official, and witnessed by a person who watches them sign. The witness cannot be the Government representative who accepts the form. Signatures are made on the exported PDF. Leave a date blank to write it by hand.</p><div class="grid2">'
+    +field('cert.repName','Authorized representative’s name','text',{req:true})+field('cert.repTitle','Title','text',{req:true})+'</div>'
+    +field('cert.authority','This person was duly appointed to this position and has authority to bind the organization','cb')
+    +field('cert.address','Address for the certification block (blank uses the organization address)','ta',{rows:2})
+    +'<div class="grid2">'+field('cert.dateCertified','Date certified','date')+field('cert.witnessName','Witness name','text',{hint:'Printed under the witness signature by hand; the form has no box for it.'})
+    +field('cert.witnessDate','Witness date','date')+field('cert.govRepName','Government representative who will accept it (if known)','text',{hint:'Used only to check the witness is someone else.'})+'</div></div>';
+}
+function renderForm(){
+  const r=CUR;
+  document.getElementById('stepNav').innerHTML=STEPS.map(function(s,i){ return '<button type="button" data-step="'+s.id+'"><span>'+(i+1)+'. '+esc(s.label)+'</span><span class="nb" id="nb-'+s.id+'"></span></button>'; }).join('');
+  document.getElementById('steps').innerHTML=STEPS.filter(function(s){return s.id!=='review';}).map(function(s){
+    let body='';
+    if(s.id==='org') body=stepOrgHtml(); else if(s.qs) body=stepQuestionsHtml(s); else if(s.id==='remarks') body=stepRemarksHtml(); else if(s.id==='cert') body=stepCertHtml();
+    return '<section class="step" data-step="'+s.id+'" id="step-'+s.id+'">'+body+'</section>';
+  }).join('');
+  const ro=r.status==='submitted';
+  document.getElementById('stepsFs').disabled=ro;
+  const note=document.getElementById('roNote'); note.classList.toggle('hidden',!ro);
+  note.textContent=ro?'This SF 328 was submitted, so it is read-only. To report a change or certify annually, use “Start next submission” in Review and export.':'';
+  showStep(STEP||'org');
+  refreshDerived();
+}
+function showStep(id){
+  STEP=id;
+  document.querySelectorAll('.step').forEach(function(s){ s.classList.toggle('active',s.dataset.step===id); });
+  document.querySelectorAll('#stepNav button').forEach(function(b){ b.classList.toggle('active',b.dataset.step===id); });
+  const i=STEPS.findIndex(function(s){return s.id===id;});
+  document.getElementById('btnPrevStep').disabled=i<=0; document.getElementById('btnNextStep').disabled=i>=STEPS.length-1;
+}
+function rerenderList(key){
+  if(key==='individuals'){ const el=document.getElementById('list-individuals'); if(el) el.outerHTML=individualsHtml(); return; }
+  const el=document.getElementById('list-'+key); if(el) el.outerHTML=listHtml(key);
+}
+function rerenderDocs(n){ const el=document.getElementById('docs-'+n); if(el) el.outerHTML=docsHtml(questionOf(n)); }
+function updateShows(){
+  document.querySelectorAll('#formView [data-show]').forEach(function(el){
+    const p=el.getAttribute('data-show').split(':'), v=getPath(CUR,p[0]);
+    const want=p[1]==='true'?v===true:p[1].split('|').indexOf(String(v||''))>=0;
+    el.classList.toggle('hidden',!want);
+  });
+}
+let FILTER='all';
+function refreshDerived(){
+  if(!CUR) return;
+  const r=CUR, f=validate(r), t=tally(f);
+  document.getElementById('recTitle').textContent=txt(r.org.legalName)||'(untitled SF 328)';
+  document.getElementById('recStatus').outerHTML='<span id="recStatus">'+statusChip(r)+'</span>';
+  document.getElementById('recCounts').innerHTML=countChips(t);
+  updateShows();
+  QUESTIONS.forEach(function(q){
+    const card=document.getElementById('q-'+q.n); if(!card) return;
+    const st=q.keys.map(function(k){return A(r,k);});
+    card.classList.remove('st-yes','st-no','st-unsure');
+    if(st.indexOf('yes')>=0) card.classList.add('st-yes'); else if(st.indexOf('unsure')>=0) card.classList.add('st-unsure'); else if(st.every(function(a){return a==='no';})) card.classList.add('st-no');
+    const it=document.getElementById('items-'+q.n); if(it) it.innerHTML=itemsHtml(q);
+  });
+  const pre=document.getElementById('remarksPreview');
+  if(pre){ const rm=composeRemarks(r); pre.textContent=rm||'(nothing yet)'; document.getElementById('remarksCount').textContent='('+rm.length.toLocaleString('en-US')+' characters)'; }
+  /* Step badges count errors by where their jump target lives, so they
+     cannot disagree with the panel about which step needs attention. */
+  const per={}; f.forEach(function(x){ if(x.sev!=='error') return; const el=x.go&&document.getElementById(x.go); const st=el&&el.closest('.step'); const k=st?st.dataset.step:'review'; per[k]=(per[k]||0)+1; });
+  STEPS.forEach(function(s){ const b=document.getElementById('nb-'+s.id); if(b) b.innerHTML=per[s.id]?'<span class="chip err">'+per[s.id]+'</span>':''; });
+  renderPanel(f,t);
+  renderReview(f,t);
+}
+function renderPanel(f,t){
+  const p=document.getElementById('checkPanel');
+  const ro=CUR.status==='submitted';
+  const shown=f.filter(function(x){ if(FILTER==='error') return x.sev==='error'; if(FILTER==='warn') return x.sev==='warn'&&!x.reviewed; if(FILTER==='info') return x.sev==='info'; return !x.reviewed; });
+  const reviewed=f.filter(function(x){return x.reviewed;});
+  const one=function(x){
+    return '<div class="find '+x.sev+'" data-rule="'+esc(x.rule)+'"><div class="fh">'+esc(x.title)+'</div><div>'+esc(x.msg)+'</div><div class="fr">'+esc(x.rule)+' · '+esc(x.ref)+'</div>'
+      +'<div class="fa">'+(x.go?'<button class="btn small" type="button" data-go="'+esc(x.go)+'">Go to it</button>':'')
+      +(x.sev==='warn'&&!x.reviewed&&!ro?'<button class="btn small" type="button" data-act="review" data-key="'+esc(x.key)+'">Mark reviewed…</button>':'')
+      +(x.reviewed?'<span class="small muted">Reviewed: '+esc((CUR.dismissed[x.key]&&CUR.dismissed[x.key].note)||'(no note)')+'</span>'+(ro?'':' <button class="btn small" type="button" data-act="unreview" data-key="'+esc(x.key)+'">Reopen</button>'):'')+'</div></div>';
+  };
+  p.innerHTML='<h2>Cross-checks</h2><div class="counts">'+countChips(t)+(t.info?'<span class="chip info">'+t.info+' note'+(t.info===1?'':'s')+'</span>':'')+'</div>'
+    +'<div class="filters">'+[['all','All'],['error','Errors'],['warn','Warnings'],['info','Notes']].map(function(x){return '<button type="button" class="btn'+(FILTER===x[0]?' on':'')+'" data-filter="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'
+    +(t.errors===0&&t.warnings===0?'<div class="allclear">No open errors or warnings.</div>':'')
+    +shown.map(one).join('')
+    +(reviewed.length&&FILTER==='all'?'<details><summary class="small">'+reviewed.length+' reviewed warning(s)</summary>'+reviewed.map(one).join('')+'</details>':'');
+}
+function renderReview(f,t){
+  const r=CUR, el=document.getElementById('reviewStep'); if(!el) return;
+  const ans=ANSWER_KEYS.map(function(k){ return '<tr><td>'+esc(qName(k))+'</td><td>'+esc(ansWord(A(r,k)))+'</td></tr>'; }).join('');
+  const people=isYes(r,'8')?r.individuals.map(function(i,ix){return '<button class="btn small" type="button" data-act="stmt" data-row="'+esc(i.id)+'">Statement: '+esc(txt(i.name)||'Person '+(ix+1))+'</button>';}).join(' '):'';
+  el.innerHTML='<div class="card"><h2>Review and export</h2>'
+    +'<p>'+(t.errors?'<b class="req">'+plural(t.errors,'error')+'</b> must be fixed before this SF 328 can be marked signed. ':'<b class="allclear">Ready to sign.</b> ')
+    +(t.warnings?plural(t.warnings,'warning')+' still need a decision. ':'')+'</p>'
+    +'<p class="small muted">The SF 328 is CUI when filled in (CUI Category PROPIN; Limited Dissemination Control FEDCON). Handle every export under your CUI procedures.</p>'
+    +'<div class="dashbar"><button class="btn primary" type="button" data-act="export">Export official SF 328 (PDF)</button>'+people
+    +'<button class="btn" type="button" data-act="worksheet">Print preparer’s worksheet</button><button class="btn" type="button" data-act="backupcur">Back up this record</button></div>'
+    +'<p class="small muted">The official SF 328 is a dynamic Adobe form: open the export in Adobe Acrobat or Acrobat Reader. Browsers and other PDF viewers show only a “Please wait” page. Acrobat Reader will say typed changes cannot be saved; that is expected, because every answer is already filled in. Print it or sign it as it is.</p></div>'
+    +'<div class="card"><h2>Answers</h2><table class="sum">'+ans+'</table></div>'
+    +'<div class="card"><h2>Status</h2><p>'+statusChip(r)+'</p><div class="dashbar">'
+    +(r.status==='draft'?'<button class="btn" type="button" data-act="signed">Mark signed…</button>':'')
+    +(r.status==='signed'?'<button class="btn" type="button" data-act="submitted">Mark submitted…</button><button class="btn" type="button" data-act="reopen">Reopen as draft</button>':'')
+    +'<button class="btn" type="button" data-act="nextsub">Start next submission…</button></div></div>'
+    +'<div class="card"><h2>Audit trail</h2><table class="sum">'+r.audit.slice().reverse().map(function(a){return '<tr><td class="small">'+esc(String(a.ts).replace('T',' ').slice(0,19))+'</td><td>'+esc(a.action)+'</td><td class="small">'+esc(a.detail)+'</td></tr>';}).join('')+'</table></div>';
+  el.classList.toggle('active',STEP==='review');
+}
+function goTo(id){
+  const el=document.getElementById(id); if(!el) return;
+  const st=el.closest('.step'); if(st) showStep(st.dataset.step);
+  if(el.scrollIntoView) try{ el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
+  const target=el.matches('input,select,textarea')?el:el.querySelector('input:not([type=hidden]),select,textarea');
+  if(target&&target.focus) target.focus({preventScroll:true});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+/* ── editing ─────────────────────────────────────────────────── */
+function readVal(el){ return el.type==='checkbox'?el.checked:el.value; }
+/* Bound to both input and change. Browsers fire both for checkboxes,
+   radios and selects and only one for some others; writing the same
+   value twice is harmless, missing an edit is not. */
+function onFieldInput(e){
+  const el=e.target; if(!CUR||!el||!el.dataset) return;
+  if(CUR.status==='submitted') return;
+  if(el.dataset.path){
+    if(el.type==='radio'&&!el.checked) return;
+    setPath(CUR,el.dataset.path,readVal(el));
+  } else if(el.dataset.list){
+    const rows=el.dataset.list==='docs'?CUR.docs:(el.dataset.list==='individuals'?CUR.individuals:getList(CUR,el.dataset.list));
+    const row=rows.find(function(x){return x.id===el.dataset.row;}); if(!row) return;
+    row[el.dataset.field]=readVal(el);
+    if(el.dataset.structural==='1'&&e.type==='change') rerenderList(el.dataset.list);
+  } else if(el.dataset.doccover){
+    const d=CUR.docs.find(function(x){return x.id===el.dataset.doccover;}); if(!d) return;
+    d.covers=(d.covers||[]).filter(function(v){return v!==el.value;}); if(el.checked) d.covers.push(el.value);
+  } else return;
+  touch(); refreshDerived();
+}
+async function onFormClick(e){
+  const go=e.target.closest('[data-go]'); if(go){ goTo(go.dataset.go); return; }
+  const fl=e.target.closest('[data-filter]'); if(fl){ FILTER=fl.dataset.filter; refreshDerived(); return; }
+  const st=e.target.closest('#stepNav [data-step]'); if(st){ showStep(st.dataset.step); refreshDerived(); return; }
+  const b=e.target.closest('[data-act]'); if(!b||!CUR) return;
+  const act=b.dataset.act, ro=CUR.status==='submitted';
+  if(act==='addrow'&&!ro){ const key=b.dataset.list; const row={id:uid('row')};
+    if(key==='individuals') CUR.individuals.push(row); else getList(CUR,key).push(row);
+    rerenderList(key); touch(); refreshDerived(); const n=document.getElementById('row-'+row.id); if(n){ const i=n.querySelector('input,select,textarea'); if(i) i.focus(); } return; }
+  if(act==='rmrow'&&!ro){ const key=b.dataset.list; const rows=key==='individuals'?CUR.individuals:getList(CUR,key);
+    const ix=rows.findIndex(function(x){return x.id===b.dataset.row;}); if(ix<0) return;
+    const has=Object.keys(rows[ix]).some(function(k){return k!=='id'&&filled(rows[ix][k]);});
+    if(has&&!(await window.uiConfirm('Remove this row and what is typed in it?',{ok:'Remove',cancel:'Keep'}))) return;
+    rows.splice(ix,1); rerenderList(key); touch(); refreshDerived(); return; }
+  if(act==='adddoc'&&!ro){ const d={id:uid('doc'),q:b.dataset.q,title:'',date:'',covers:[]}; CUR.docs.push(d); rerenderDocs(b.dataset.q); touch(); refreshDerived(); const i=document.getElementById('d-'+d.id+'-t'); if(i) i.focus(); return; }
+  if(act==='rmdoc'&&!ro){ const ix=CUR.docs.findIndex(function(x){return x.id===b.dataset.row;}); if(ix<0) return; const q=CUR.docs[ix].q;
+    if((txt(CUR.docs[ix].title)||txt(CUR.docs[ix].date))&&!(await window.uiConfirm('Remove this supporting document from the list?',{ok:'Remove',cancel:'Keep'}))) return;
+    CUR.docs.splice(ix,1); rerenderDocs(q); touch(); refreshDerived(); return; }
+  if(act==='review'&&!ro){ const note=await window.uiPrompt('Why is this warning acceptable? The note is kept with the record.',{ok:'Mark reviewed',multiline:true}); if(note==null) return;
+    CUR.dismissed[b.dataset.key]={note:txt(note),ts:nowIso()}; addAudit(CUR,'Warning reviewed',b.dataset.key+(txt(note)?' · '+txt(note):'')); touch(); refreshDerived(); return; }
+  if(act==='unreview'&&!ro){ delete CUR.dismissed[b.dataset.key]; addAudit(CUR,'Warning reopened',b.dataset.key); touch(); refreshDerived(); return; }
+  if(act==='export'){ await exportOfficial(); refreshDerived(); return; }
+  if(act==='stmt'){ await exportOfficial({statementFor:b.dataset.row}); refreshDerived(); return; }
+  if(act==='worksheet'){ printWorksheet(); return; }
+  if(act==='backupcur'){ await backupOne(CUR.id); return; }
+  if(act==='signed'){ await markSigned(); return; }
+  if(act==='submitted'){ await markSubmitted(); return; }
+  if(act==='reopen'){ CUR.status='draft'; addAudit(CUR,'Reopened as draft',''); await saveNow(); renderForm(); return; }
+  if(act==='nextsub'){ await startNext(CUR.id); return; }
+}
+async function markSigned(){
+  const t=tally(validate(CUR));
+  if(t.errors){ await window.uiConfirm('Fix the '+plural(t.errors,'error')+' first. A signed SF 328 is certified under 18 U.S.C. § 1001.',{ok:'OK',cancel:'Close'}); return false; }
+  if(!validIso(CUR.cert.dateCertified)){ const d=await window.uiPrompt('Date the representative signed:',{type:'date',value:todayIso(),ok:'Mark signed',required:true}); if(d==null) return false;
+    if(!validIso(d)||d>todayIso()){ await window.uiConfirm('That is not a valid signing date.',{ok:'OK'}); return false; } CUR.cert.dateCertified=d; }
+  CUR.status='signed'; addAudit(CUR,'Marked signed','Date certified '+CUR.cert.dateCertified); await saveNow(); renderForm(); return true;
+}
+async function markSubmitted(){
+  const d=await window.uiPrompt('Date the SF 328 was submitted:',{type:'date',value:todayIso(),ok:'Mark submitted',required:true}); if(d==null) return false;
+  if(!validIso(d)||d>todayIso()||(validIso(CUR.cert.dateCertified)&&d<CUR.cert.dateCertified)){ await window.uiConfirm('The submission date must be a real date, not in the future, and not before it was signed.',{ok:'OK'}); return false; }
+  CUR.status='submitted'; CUR.submittedDate=d; addAudit(CUR,'Marked submitted','Submitted '+d);
+  if(CUR.parentId){ const p=await storeGet(CUR.parentId); if(p&&p.status==='submitted'){ p.status='superseded'; addAudit(p,'Superseded','By the submission of '+d+' ('+CUR.id+')'); await storePut(p); } }
+  await saveNow(); renderForm(); return true;
+}
+
+/* ── preparer's worksheet (print) ───────────────────────────── */
+function worksheetHtml(r){
+  const f=validate(r), t=tally(f);
+  const cui='<div class="cui">CUI (when filled in) · Controlled by: Receiving Government Department/Agency · CUI Category: PROPIN · LDC: FEDCON</div>';
+  let h=cui+'<h1>SF 328 preparer’s worksheet — '+esc(txt(r.org.legalName)||'untitled')+'</h1>'
+    +'<p>'+esc(FORM_EDITION)+' · '+esc(reasonLabel(r.submission.reason))+(txt(r.org.cage)?' · CAGE '+esc(txt(r.org.cage).toUpperCase()):'')+' · prepared with '+esc(PRODUCT)+' v'+esc(RELEASE_VERSION)+' on '+esc(todayIso())+'</p>'
+    +'<p>'+plural(t.errors,'open error')+', '+plural(t.warnings,'open warning')+', '+t.reviewed+' reviewed.</p>'
+    +'<h2>Answers</h2><table><tr><th>Question</th><th>Answer</th></tr>'+ANSWER_KEYS.map(function(k){return '<tr><td>'+esc(qName(k))+'</td><td>'+esc(ansWord(A(r,k)))+'</td></tr>';}).join('')+'</table>'
+    +'<h2>Supporting items</h2><table><tr><th>Item</th><th>Status</th></tr>';
+  QUESTIONS.forEach(function(q){ q.items.forEach(function(it){ if(!itemApplies(r,q,it)) return; const c=itemCoverage(r,q,it);
+    h+='<tr><td>'+esc(it.id.replace('-','(')+') '+it.text)+'</td><td>'+esc(!c?'NOT ADDRESSED':c.how==='docs'?c.docs.map(function(d){return (txt(d.title)||'Unnamed')+(validIso(d.date)?' ('+d.date+')':'');}).join('; '):c.how==='table'?'Table, in Remarks':'Marked addressed by preparer')+'</td></tr>'; }); });
+  h+='</table><h2>Supporting documents</h2>'+(r.docs.length?'<table><tr><th>Question</th><th>Document</th><th>Date</th><th>Supports</th></tr>'+r.docs.map(function(d){return '<tr><td>'+esc(d.q)+'</td><td>'+esc(d.title)+'</td><td>'+esc(d.date)+'</td><td>'+esc((d.covers||[]).join(', '))+'</td></tr>';}).join('')+'</table>':'<p>None listed.</p>')
+    +'<h2>Open findings</h2>'+(f.filter(function(x){return !x.reviewed;}).length?'<table><tr><th>Rule</th><th>Severity</th><th>Finding</th></tr>'+f.filter(function(x){return !x.reviewed;}).map(function(x){return '<tr><td>'+esc(x.rule)+'</td><td>'+esc(x.sev)+'</td><td>'+esc(x.msg)+'</td></tr>';}).join('')+'</table>':'<p>None.</p>')
+    +(t.reviewed?'<h2>Reviewed warnings</h2><table><tr><th>Rule</th><th>Finding</th><th>Note</th></tr>'+f.filter(function(x){return x.reviewed;}).map(function(x){return '<tr><td>'+esc(x.rule)+'</td><td>'+esc(x.msg)+'</td><td>'+esc((r.dismissed[x.key]&&r.dismissed[x.key].note)||'')+'</td></tr>';}).join('')+'</table>':'')
+    +'<h2>Remarks as they will print</h2><pre>'+esc(composeRemarks(r))+'</pre>'
+    +'<h2>Certification</h2><p>'+esc([txt(r.cert.repName),txt(r.cert.repTitle)].filter(Boolean).join(', ')||'(not named)')+' · witness '+esc(txt(r.cert.witnessName)||'(not named)')+'</p>'+cui;
+  return h;
+}
+function printWorksheet(){
+  const pa=document.getElementById('printArea'); pa.innerHTML=worksheetHtml(CUR);
+  addAudit(CUR,'Printed preparer’s worksheet',''); touch();
+  if(typeof window.print==='function'){ try{ window.print(); }catch(e){} }
+}
+
+/* ── settings view ───────────────────────────────────────────── */
+async function showSettings(){
+  await flushSave(); CUR=null; showView('settingsView');
+  const s=settingsGet();
+  const el=document.getElementById('settingsView');
+  el.innerHTML='<div class="card"><h2>Settings</h2>'
+    +'<p class="flabel">Theme</p><div class="dashbar"><button class="btn'+(s.theme==='light'?' primary':'')+'" type="button" data-set="theme:light">Light</button><button class="btn'+(s.theme==='dark'?' primary':'')+'" type="button" data-set="theme:dark">Dark</button></div>'
+    +'<p class="flabel">Form layout</p><div class="dashbar"><button class="btn'+(s.layout==='steps'?' primary':'')+'" type="button" data-set="layout:steps">Step by step</button><button class="btn'+(s.layout==='onepage'?' primary':'')+'" type="button" data-set="layout:onepage">One page</button></div>'
+    +'<button class="btn" type="button" id="setBack">Back to dashboard</button></div>'
+    +'<div class="card"><h2>About this build</h2><table class="sum"><tr><td>Release</td><td>'+esc(PRODUCT)+' v'+esc(RELEASE_VERSION)+'</td></tr><tr><td>Form</td><td>'+esc(FORM_EDITION)+', updated '+esc(FORM_UPDATED)+'</td></tr>'
+    +'<tr><td>Embedded form SHA-256</td><td><code id="formHash">computing…</code></td></tr><tr><td>Cross-checks</td><td>'+RULES.length+' rules</td></tr><tr><td>Storage</td><td>'+(DB.ls?'localStorage (IndexedDB unavailable)':'IndexedDB, this browser only')+'</td></tr></table></div>';
+  sha256Hex(b64ToBytes(SF328_XFA_B64)).then(function(h){ const c=document.getElementById('formHash'); if(c) c.textContent=h; });
+}
+
+/* ── wiring ──────────────────────────────────────────────────── */
+function bindGlobal(){
+  document.getElementById('relLabel').textContent='v'+RELEASE_VERSION;
+  document.getElementById('formEdLabel').textContent=FORM_EDITION;
+  document.getElementById('navDash').onclick=showDashboard;
+  document.getElementById('navSettings').onclick=showSettings;
+  document.getElementById('btnNew').onclick=newRecord;
+  document.getElementById('btnBackupAll').onclick=backupAll;
+  document.getElementById('btnImport').onclick=function(){ document.getElementById('importFile').click(); };
+  document.getElementById('importFile').onchange=async function(e){ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; await importBackupText(await f.text()); };
+  document.getElementById('dashSearch').oninput=renderDashboard;
+  document.getElementById('dashCards').addEventListener('click',async function(e){
+    const b=e.target.closest('[data-act]'); const card=e.target.closest('.dcard'); if(!b||!card) return; const id=card.dataset.id;
+    if(b.dataset.act==='open') await openRecord(id); else if(b.dataset.act==='next') await startNext(id); else if(b.dataset.act==='backup1') await backupOne(id); else if(b.dataset.act==='del') await deleteRecord(id);
+  });
+  const fv=document.getElementById('formView');
+  fv.addEventListener('input',onFieldInput);
+  fv.addEventListener('change',onFieldInput);
+  fv.addEventListener('click',onFormClick);
+  function step(d){ const i=STEPS.findIndex(function(s){return s.id===STEP;})+d; if(i<0||i>=STEPS.length) return; showStep(STEPS[i].id); refreshDerived(); if(window.scrollTo) try{ window.scrollTo(0,0); }catch(e){} }
+  document.getElementById('btnPrevStep').onclick=function(){ step(-1); };
+  document.getElementById('btnNextStep').onclick=function(){ step(1); };
+  document.getElementById('btnExportTop').onclick=async function(){ await exportOfficial(); refreshDerived(); };
+  document.getElementById('settingsView').addEventListener('click',function(e){ const b=e.target.closest('[data-set]'); if(b){ const p=b.dataset.set.split(':'); settingsSet(p[0],p[1]); showSettings(); return; } if(e.target.id==='setBack') showDashboard(); });
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') flushSave(); });
+  window.addEventListener('beforeunload',function(){ if(SAVE_T){ clearTimeout(SAVE_T); SAVE_T=null; saveNow(); } });
+}
+window.SF328_READY=(async function(){
+  applySettings(); bindGlobal(); await dbOpen(); await renderDashboard(); return true;
+})();
+</script>
+</body>
+</html>

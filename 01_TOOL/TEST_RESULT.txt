@@ -1,0 +1,216 @@
+BUILD SF328_Interactive_v1.0.0.HTM
+BUILD_SHA256 15e92f4f5f2cca9fe01524ed2fc93fcae7f3399086604b32afcd31ae82b2a389
+
+### 1. The shipped file
+  PASS  three script blocks: pdf-lib, XFA core, application
+  PASS  pdf-lib block is byte-identical to the pinned vendored copy
+  PASS  CSP blocks every network channel and allows no eval
+  PASS  application code has no network API
+  PASS  application code has no eval or Function constructor
+  PASS  the only URL in application code is the XFA data namespace
+  PASS  markers were all replaced
+  PASS  RELEASE_VERSION agrees with the file name, title and header
+  PASS  embedded official form decodes to the pinned unlocked base
+  PASS  storage is the real IndexedDB path, not the fallback
+
+### 2. Rule table
+  PASS  rule ids are unique
+  PASS  every rule has a severity, title, reason and authority
+  PASS  no rule throws on a blank record
+  PASS  the clean fixture has no errors
+  PASS  a blank record shows every question unanswered
+
+### 3. Every rule fires on the case it exists for
+  PASS  every rule has a case, and every case names a rule
+  PASS  ORG-01 fires
+  PASS  ORG-02 fires
+  PASS  ORG-03 fires
+  PASS  ORG-04 fires
+  PASS  ORG-05 fires
+  PASS  ORG-06 fires
+  PASS  SUB-01 fires
+  PASS  SUB-02 fires
+  PASS  SUB-03 fires
+  PASS  SUB-04 fires
+  PASS  SUB-05 fires
+  PASS  ANS-01 fires
+  PASS  ANS-02 fires
+  PASS  ANS-03 fires
+  PASS  ANS-04 fires
+  PASS  ANS-05 fires
+  PASS  DOC-01 fires
+  PASS  DOC-02 fires
+  PASS  DATA-01 fires
+  PASS  DATE-01 fires
+  PASS  FIT-01 fires
+  PASS  Q1-01 fires
+  PASS  Q1-02 fires
+  PASS  Q1-03 fires
+  PASS  Q1-04 fires
+  PASS  Q1-05 fires
+  PASS  Q1-06 fires
+  PASS  Q2-01 fires
+  PASS  Q2-02 fires
+  PASS  Q2-03 fires
+  PASS  Q2-04 fires
+  PASS  Q2-05 fires
+  PASS  Q3-01 fires
+  PASS  Q3-02 fires
+  PASS  Q3-03 fires
+  PASS  Q3-04 fires
+  PASS  Q3-05 fires
+  PASS  Q3-06 fires
+  PASS  Q4-01 fires
+  PASS  Q4-02 fires
+  PASS  Q4-03 fires
+  PASS  Q4-04 fires
+  PASS  Q4-05 fires
+  PASS  Q5-01 fires
+  PASS  Q5-02 fires
+  PASS  Q5-03 fires
+  PASS  Q5-04 fires
+  PASS  Q5-05 fires
+  PASS  Q5-06 fires
+  PASS  Q5-07 fires
+  PASS  Q6-01 fires
+  PASS  Q6-02 fires
+  PASS  Q6-03 fires
+  PASS  Q6-04 fires
+  PASS  Q6-05 fires
+  PASS  Q6-06 fires
+  PASS  Q6-07 fires
+  PASS  Q7-01 fires
+  PASS  Q7-02 fires
+  PASS  Q7-03 fires
+  PASS  Q7-04 fires
+  PASS  Q7-05 fires
+  PASS  Q7-06 fires
+  PASS  Q8-01 fires
+  PASS  Q8-02 fires
+  PASS  Q8-03 fires
+  PASS  Q8-04 fires
+  PASS  Q8-05 fires
+  PASS  Q9-01 fires
+  PASS  Q9-02 fires
+  PASS  Q9-03 fires
+  PASS  CERT-01 fires
+  PASS  CERT-02 fires
+  PASS  CERT-03 fires
+  PASS  CERT-04 fires
+  PASS  CERT-05 fires
+  PASS  CERT-06 fires
+
+### 4. Boundaries and false-positive traps
+  PASS  4.99% foreign owner does not force Question 1
+  PASS  exactly 5% foreign owner forces Question 1
+  PASS  a percent sign and spaces still read as a number
+  PASS  owners from different countries are not added together
+  PASS  a dual national with U.S. citizenship is not a foreign manager
+  PASS  citizenship reading
+  PASS  exactly 50% of the vote is not a majority
+  PASS  a 10% holding forces Question 2
+  PASS  a single source of exactly 5% forces 7a
+  PASS  15% in aggregate forces 7b even with no total typed
+  PASS  a reviewed warning stops counting but stays listed
+  PASS  errors cannot be marked reviewed
+
+### 5. Remarks
+  PASS  preparer text comes first, unchanged
+  PASS  a Yes prints its explanation and its table
+  PASS  a No with nothing to say is left out
+  PASS  Question 4 prints on a No (any response)
+  PASS  Question 7 prints both parts and the overall share
+  PASS  supporting documents print with name and date
+  PASS  questions print in form order
+  PASS  a material change is stated before the questions
+  PASS  a consolidated form names what it covers
+  PASS  turning statements off leaves only the preparer text
+  PASS  turning tables off keeps explanations but drops rows
+
+### 6. The form, driven through the UI
+  PASS  New SF 328 opens a form and stores a record
+  PASS  typing the legal name updates the record, the title and storage
+  PASS  the step buttons switch sections
+  PASS  a blank form flags all ten answers
+  PASS  choosing No for Question 1 records it
+  PASS  adding a foreign owner of 6% raises Q1-01 in the panel
+  PASS  Go to it opens the right step and focuses the row
+  PASS  the step badge counts errors where they live
+  PASS  answering Yes clears Q1-01
+  PASS  the Question 1 explanation reaches the Remarks preview
+  PASS  ticking Addressed marks a supporting item covered
+  PASS  a joint venture reveals its own fields
+  PASS  technology sharing with Question 5 No raises Q2-02
+  PASS  the material-change box shows only for a material change
+  PASS  a supporting document for Question 4 clears the any-response error
+  PASS  Mark reviewed keeps the note and writes the audit trail
+  PASS  removing a filled row asks first, and Keep keeps it
+  PASS  edits survive a fresh page load on the same database
+
+### 7. Official export
+  PASS  Export button downloads the official SF 328 with no draft mark
+  PASS  the base form carries the usage-rights seal and the export does not
+  PASS  the export asks Acrobat to lay the form out from the data
+  PASS  the export is not encrypted
+  PASS  the same XFA packets in the same order
+  PASS  every packet except datasets is byte-identical to the official form
+  PASS  the datasets packet is written uncompressed
+  PASS  the data has exactly the shape of the blank form’s own datasets packet
+  PASS  Yes and No land in the right boxes
+  PASS  Remarks in the PDF are exactly what the preview showed
+  PASS  certification block
+  PASS  the first person’s statement fills pages 7 and 8
+  PASS  the export is recorded with its SHA-256
+  PASS  the same record exports to the same bytes
+  PASS  a second person’s statement exports on its own
+  PASS  the statement export carries that person and nothing of the certificate
+  PASS  Not sure leaves both boxes empty
+  PASS  markup characters survive the round trip
+  PASS  control characters are dropped and line breaks kept
+  PASS  an export with errors asks first, and Go back exports nothing
+  PASS  Export as draft marks the file name DRAFT
+  PASS  every jump target in the panel exists in the form
+
+### 8. Signing, submitting and the next submission
+  PASS  Mark signed is refused while errors are open
+  PASS  Mark signed on a clean record
+  PASS  a submission date before signing is refused
+  PASS  Mark submitted locks the form
+  PASS  Start next submission copies the facts, not the signatures
+  PASS  submitting the next one supersedes the earlier one
+  PASS  annual certification comes due 45 days ahead and then goes overdue
+
+### 9. Backups
+  PASS  a full backup holds every record and checks out
+  PASS  a changed backup is refused before anything is imported
+  PASS  a count that does not match is refused
+  PASS  something that is not a backup is refused
+  PASS  importing your own backup changes nothing
+  PASS  a backup cannot reach the object prototype
+  PASS  a newer copy in a backup replaces the older one
+
+### 10. Dashboard and safety of displayed text
+  PASS  the dashboard lists every record
+  PASS  search narrows the list
+  PASS  a name full of markup is shown as text, never run
+  PASS  dialogs show their message as text
+  PASS  Escape closes a dialog as Cancel
+  PASS  Delete asks, and removes only on yes
+
+### 11. Settings
+  PASS  dark theme and one-page layout apply and switch back
+  PASS  the settings page reports the embedded form’s hash
+
+### 12. SHA-256 fallback
+  PASS  the pure-JavaScript SHA-256 matches Node on edge-case lengths
+  PASS  and on the standard test vector
+
+### 13. Demo build
+  PASS  the seed is one script block and reaches nothing outside the page
+  PASS  an empty store is seeded with the four demonstration records
+  PASS  each record is in the state the demonstration relies on
+  PASS  the dashboard shows them, the annual reminder and the demo banner
+  PASS  the clean record exports without the DRAFT mark, with its statement person
+  PASS  a reload with records present seeds nothing and changes nothing
+
+  PASS 186   FAIL 0
